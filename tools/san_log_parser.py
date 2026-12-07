@@ -8,6 +8,8 @@ testcase_id = sys.argv[2] if len(sys.argv) > 2 else "UNKNOWN"
 
 events = []
 current_case = None
+current_phase = None
+sequence_valid = True
 
 begin_count = 0
 end_count = 0
@@ -18,7 +20,10 @@ with open(log_file, "r") as f:
         line = line.strip()
 
         # Kiem tra Fuzzer hoan thanh
-        if line == "=== FUZZING COMPLETED ===":
+        if line in (
+            "=== FUZZING COMPLETED ===",
+            "=== WEEK 7 FUZZING COMPLETED ===",
+        ):
             fuzzing_completed = True
             continue
 
@@ -33,11 +38,19 @@ with open(log_file, "r") as f:
 
             if fields.get("status") == "BEGIN":
                 begin_count += 1
+                if current_case is not None or not fields.get("id"):
+                    sequence_valid = False
                 current_case = fields.get("id")
+                current_phase = fields.get("phase", "FUZZ")
 
             elif fields.get("status") == "END":
                 end_count += 1
+                if (current_case is None
+                        or current_case != fields.get("id")
+                        or current_phase != fields.get("phase", "FUZZ")):
+                    sequence_valid = False
                 current_case = None
+                current_phase = None
 
             continue
 
@@ -62,6 +75,7 @@ with open(log_file, "r") as f:
         # Gan su kien loi voi testcase dang chay
         if current_case is not None:
             event["fuzzer_case_id"] = current_case
+            event["phase"] = current_phase
 
         events.append(event)
 
@@ -72,6 +86,7 @@ run_completed = (
     and begin_count == end_count
     and current_case is None
     and fuzzing_completed
+    and sequence_valid
 )
 
 # Phan loai ket qua

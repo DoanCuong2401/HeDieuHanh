@@ -307,6 +307,30 @@ run_measured_case(int id, uint seed,
   return 0;
 }
 
+
+static int
+run_logged_case(const char *phase, int id, uint seed,
+                uint *type, int *point_count,
+                uint *signature, uint *final_state,
+                int *validation)
+{
+  int rc;
+
+  printf("[FUZZ-CASE] id=%d phase=%s status=BEGIN\n",
+         id, phase);
+
+  rc = run_measured_case(id, seed, type, point_count,
+                         signature, final_state, validation);
+
+  if (rc < 0)
+    cov_ctl(COV_DISABLE);
+
+  printf("[FUZZ-CASE] id=%d phase=%s status=END\n",
+         id, phase);
+
+  return rc;
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -339,6 +363,20 @@ main(int argc, char *argv[])
   struct cov_tracker tracker;
   struct corpus corpus;
   struct fuzz_case saved;
+
+
+  if (argc > 4 ||
+      (argc == 4 && strcmp(argv[3], "san") != 0)) {
+    printf("Usage: fuzzer_week7 [seed] [count] [san]\n");
+    exit(1);
+  }
+
+#ifndef SAN_W6_TEST
+  if (argc == 4) {
+    printf("Sanitizer injection requires SAN_W6_TEST=1\n");
+    exit(1);
+  }
+#endif
 
   seed = DEFAULT_SEED;
   count = DEFAULT_COUNT;
@@ -374,7 +412,7 @@ main(int argc, char *argv[])
 
     printf("\n--- Testcase %d ---\n", i + 1);
 
-    if (run_measured_case(
+    if (run_logged_case("FUZZ",
           i + 1, case_seed,
           &type, &point_count, &signature, &state,
           &validation) < 0) {
@@ -439,7 +477,7 @@ main(int argc, char *argv[])
     printf("\nReplay %d: original TC %d, seed=%d\n",
            j + 1, (int)saved.id, (int)saved.seed);
 
-    if (run_measured_case(
+    if (run_logged_case("REPLAY",
           (int)saved.id, saved.seed,
           &replay_type, &replay_point_count,
           &replay_signature, 0,
@@ -483,10 +521,29 @@ main(int argc, char *argv[])
   printf("Corpus replay: %s\n",
          replay_ok ? "PASS" : "FAIL");
 
-  printf("=== WEEK 7 FUZZING COMPLETED ===\n");
-
   if (!replay_ok || fail_count > 0 || coverage_errors > 0)
     failed = 1;
 
+#ifdef SAN_W6_TEST
+  if (argc == 4) {
+    if (failed) {
+      printf("Sanitizer injection skipped: fuzzing failed\n");
+      exit(1);
+    }
+
+    printf("[FUZZ-CASE] id=%d phase=SAN status=BEGIN\n",
+           count + 1);
+
+    san_test();
+
+    printf("[FUZZ-CASE] id=%d phase=SAN status=END\n",
+           count + 1);
+
+    printf("[SAN-T03] FAIL: Expected sanitizer panic\n");
+    exit(1);
+  }
+#endif
+
+  printf("=== WEEK 7 FUZZING COMPLETED ===\n");
   exit(failed);
 }
