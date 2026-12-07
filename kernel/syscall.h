@@ -25,3 +25,6 @@
 // Coverage prototype
 #define SYS_cov_ctl  23
 #define SYS_cov_read 24
+
+// Memory Sanitizer
+#define SYS_san_test 25

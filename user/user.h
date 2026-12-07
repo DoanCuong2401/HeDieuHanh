@@ -28,6 +28,8 @@ int sync(void);
 int cov_ctl(int);
 int cov_read(int, void *, int);
 
+int san_test(void);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);

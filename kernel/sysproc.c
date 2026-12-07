@@ -141,3 +141,16 @@ sys_cov_read(void)
 
   return covread(pid, buf, buf_bytes);
 }
+
+#ifdef SAN_W6_TEST
+
+extern void sanitizer_integration_test(void);
+
+uint64
+sys_san_test(void)
+{
+    sanitizer_integration_test();
+    return 0;
+}
+
+#endif

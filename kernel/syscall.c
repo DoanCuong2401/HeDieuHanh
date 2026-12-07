@@ -106,6 +106,7 @@ extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 extern uint64 sys_cov_ctl(void);
 extern uint64 sys_cov_read(void);
+extern uint64 sys_san_test(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -136,6 +137,9 @@ static uint64 (*syscalls[])(void) = {
   [SYS_cov_ctl]  = sys_cov_ctl,
   [SYS_cov_read] = sys_cov_read,
   // clang-format on
+  #ifdef SAN_W6_TEST
+  [SYS_san_test] = sys_san_test,
+  #endif
 };
 
 void
