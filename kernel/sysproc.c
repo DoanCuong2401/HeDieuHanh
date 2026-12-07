@@ -149,8 +149,8 @@ extern void sanitizer_integration_test(void);
 uint64
 sys_san_test(void)
 {
-    sanitizer_integration_test();
-    return 0;
+  sanitizer_integration_test();
+  return 0;
 }
 
 #endif

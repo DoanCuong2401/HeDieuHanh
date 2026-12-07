@@ -5,10 +5,10 @@
 #include "covtrack.h"
 #include "corpus.h"
 
-#define DEFAULT_SEED 1
+#define DEFAULT_SEED  1
 #define DEFAULT_COUNT 20
-#define MAX_COUNT 100
-#define DATA_SIZE 16
+#define MAX_COUNT     100
+#define DATA_SIZE     16
 
 static struct cov_result result;
 
@@ -258,10 +258,8 @@ coverage_hash(const uint *points, uint count)
  * Printing and logging are performed outside this function.
  */
 static int
-run_measured_case(int id, uint seed,
-                  uint *type, int *point_count,
-                  uint *signature, uint *final_state,
-                  int *validation)
+run_measured_case(int id, uint seed, uint *type, int *point_count,
+                  uint *signature, uint *final_state, int *validation)
 {
   uint state = seed;
   int bytes;
@@ -291,42 +289,36 @@ run_measured_case(int id, uint seed,
 
   if (result.header.version != COV_VERSION ||
       result.header.capacity != COV_CAPACITY ||
-      result.header.count > COV_CAPACITY ||
-      result.header.overflow != 0)
+      result.header.count > COV_CAPACITY || result.header.overflow != 0)
     return -1;
 
-  if (bytes != (int)(sizeof(struct cov_header) +
-                     result.header.count * sizeof(uint)))
+  if (bytes !=
+      (int)(sizeof(struct cov_header) + result.header.count * sizeof(uint)))
     return -1;
 
   *point_count = (int)result.header.count;
 
-  *signature = coverage_hash(
-      result.point_ids, result.header.count);
+  *signature = coverage_hash(result.point_ids, result.header.count);
 
   return 0;
 }
 
-
 static int
-run_logged_case(const char *phase, int id, uint seed,
-                uint *type, int *point_count,
-                uint *signature, uint *final_state,
+run_logged_case(const char *phase, int id, uint seed, uint *type,
+                int *point_count, uint *signature, uint *final_state,
                 int *validation)
 {
   int rc;
 
-  printf("[FUZZ-CASE] id=%d phase=%s status=BEGIN\n",
-         id, phase);
+  printf("[FUZZ-CASE] id=%d phase=%s status=BEGIN\n", id, phase);
 
-  rc = run_measured_case(id, seed, type, point_count,
-                         signature, final_state, validation);
+  rc = run_measured_case(id, seed, type, point_count, signature, final_state,
+                         validation);
 
   if (rc < 0)
     cov_ctl(COV_DISABLE);
 
-  printf("[FUZZ-CASE] id=%d phase=%s status=END\n",
-         id, phase);
+  printf("[FUZZ-CASE] id=%d phase=%s status=END\n", id, phase);
 
   return rc;
 }
@@ -364,9 +356,7 @@ main(int argc, char *argv[])
   struct corpus corpus;
   struct fuzz_case saved;
 
-
-  if (argc > 4 ||
-      (argc == 4 && strcmp(argv[3], "san") != 0)) {
+  if (argc > 4 || (argc == 4 && strcmp(argv[3], "san") != 0)) {
     printf("Usage: fuzzer_week7 [seed] [count] [san]\n");
     exit(1);
   }
@@ -412,18 +402,15 @@ main(int argc, char *argv[])
 
     printf("\n--- Testcase %d ---\n", i + 1);
 
-    if (run_logged_case("FUZZ",
-          i + 1, case_seed,
-          &type, &point_count, &signature, &state,
-          &validation) < 0) {
+    if (run_logged_case("FUZZ", i + 1, case_seed, &type, &point_count,
+                        &signature, &state, &validation) < 0) {
       printf("Coverage collection: FAIL\n");
       coverage_errors++;
       failed = 1;
       continue;
     }
 
-    new_points = covtrack_process(
-        &tracker, result.point_ids, point_count);
+    new_points = covtrack_process(&tracker, result.point_ids, point_count);
 
     if (new_points < 0) {
       printf("Coverage tracking: FAIL\n");
@@ -432,9 +419,8 @@ main(int argc, char *argv[])
       continue;
     }
 
-    added = corpus_add_replay(
-        &corpus, (uint)(i + 1),
-        case_seed, type, (uint)new_points);
+    added = corpus_add_replay(&corpus, (uint)(i + 1), case_seed, type,
+                              (uint)new_points);
 
     if (added == 1) {
       corpus_hash[corpus.count - 1] = signature;
@@ -474,28 +460,24 @@ main(int argc, char *argv[])
       continue;
     }
 
-    printf("\nReplay %d: original TC %d, seed=%d\n",
-           j + 1, (int)saved.id, (int)saved.seed);
+    printf("\nReplay %d: original TC %d, seed=%d\n", j + 1, (int)saved.id,
+           (int)saved.seed);
 
-    if (run_logged_case("REPLAY",
-          (int)saved.id, saved.seed,
-          &replay_type, &replay_point_count,
-          &replay_signature, 0,
-          &replay_validation) < 0) {
+    if (run_logged_case("REPLAY", (int)saved.id, saved.seed, &replay_type,
+                        &replay_point_count, &replay_signature, 0,
+                        &replay_validation) < 0) {
       printf("  Replay: FAIL (coverage collection)\n");
       replay_ok = 0;
       continue;
     }
 
-    printf("  Type: %d (expected %d)\n",
-           (int)replay_type, (int)saved.type);
+    printf("  Type: %d (expected %d)\n", (int)replay_type, (int)saved.type);
 
     printf("  Validation: %s (expected %s)\n",
            replay_validation ? "PASS" : "FAIL",
            corpus_validation[j] ? "PASS" : "FAIL");
 
-    if (replay_type == saved.type &&
-        replay_signature == corpus_hash[j] &&
+    if (replay_type == saved.type && replay_signature == corpus_hash[j] &&
         replay_validation == corpus_validation[j]) {
       printf("  Coverage signature: MATCH\n");
       printf("  Replay: PASS\n");
@@ -506,20 +488,17 @@ main(int argc, char *argv[])
     }
   }
 
-  printf("\nCorpus replay result: %s\n",
-         replay_ok ? "PASS" : "FAIL");
+  printf("\nCorpus replay result: %s\n", replay_ok ? "PASS" : "FAIL");
 
   printf("\n=== WEEK 7 VALIDATION SUMMARY ===\n");
   printf("Testcases executed: %d\n", count);
   printf("Validation PASS: %d\n", pass_count);
   printf("Validation FAIL: %d\n", fail_count);
   printf("Coverage errors: %d\n", coverage_errors);
-  printf("Total unique kernel coverage points: %d\n",
-         (int)tracker.total_seen);
+  printf("Total unique kernel coverage points: %d\n", (int)tracker.total_seen);
   printf("Corpus entries: %d\n", (int)corpus.count);
 
-  printf("Corpus replay: %s\n",
-         replay_ok ? "PASS" : "FAIL");
+  printf("Corpus replay: %s\n", replay_ok ? "PASS" : "FAIL");
 
   if (!replay_ok || fail_count > 0 || coverage_errors > 0)
     failed = 1;
@@ -531,13 +510,11 @@ main(int argc, char *argv[])
       exit(1);
     }
 
-    printf("[FUZZ-CASE] id=%d phase=SAN status=BEGIN\n",
-           count + 1);
+    printf("[FUZZ-CASE] id=%d phase=SAN status=BEGIN\n", count + 1);
 
     san_test();
 
-    printf("[FUZZ-CASE] id=%d phase=SAN status=END\n",
-           count + 1);
+    printf("[FUZZ-CASE] id=%d phase=SAN status=END\n", count + 1);
 
     printf("[SAN-T03] FAIL: Expected sanitizer panic\n");
     exit(1);

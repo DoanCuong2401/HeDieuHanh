@@ -19,17 +19,17 @@ main()
     printk("\n");
     printk("xv6 kernel is booting\n");
     printk("\n");
-    kinit();            // physical page allocator
+    kinit(); // physical page allocator
 
-    // Week 3 tests
-    // sanitizer_selftest();
-    // sanitizer_integration_test();
+// Week 3 tests
+// sanitizer_selftest();
+// sanitizer_integration_test();
 
-    // Week 4 tests
-    // sanitizer_week4_selftest();
-    #ifdef SAN_W7_TEST
+// Week 4 tests
+// sanitizer_week4_selftest();
+#ifdef SAN_W7_TEST
     sanitizer_week7_planted_test();
-    #endif
+#endif
 
     kvminit();          // create kernel page table
     kvminithart();      // turn on paging

@@ -136,10 +136,10 @@ static uint64 (*syscalls[])(void) = {
   [SYS_sync]     = sys_sync,
   [SYS_cov_ctl]  = sys_cov_ctl,
   [SYS_cov_read] = sys_cov_read,
-  // clang-format on
-  #ifdef SAN_W6_TEST
+// clang-format on
+#ifdef SAN_W6_TEST
   [SYS_san_test] = sys_san_test,
-  #endif
+#endif
 };
 
 void

@@ -38,8 +38,7 @@ main(void)
       pass = 0;
   }
 
-  printf("TC3: point IDs in valid range: %s\n",
-         pass ? "YES" : "NO");
+  printf("TC3: point IDs in valid range: %s\n", pass ? "YES" : "NO");
 
   // TC4: Invalid arguments.
   if (covmock_collect(1, 12345, 0, 8) != -1)

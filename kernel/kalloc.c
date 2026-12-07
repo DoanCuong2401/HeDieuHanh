@@ -70,53 +70,46 @@ kfree(void *pa)
 void *
 kalloc(void)
 {
-    struct run *r;
+  struct run *r;
 
-    acquire(&kmem.lock);
+  acquire(&kmem.lock);
 
-    r = kmem.freelist;
+  r = kmem.freelist;
 
-    if (r)
-        kmem.freelist = r->next;
+  if (r)
+    kmem.freelist = r->next;
 
-    release(&kmem.lock);
+  release(&kmem.lock);
 
-    if (r) {
-        int offset = san_check_poison(
-            (void *)r,
-            sizeof(struct run)
-        );
+  if (r) {
+    int offset = san_check_poison((void *)r, sizeof(struct run));
 
-        if (offset >= 0) {
-            uchar actual = ((uchar *)r)[offset];
+    if (offset >= 0) {
+      uchar actual = ((uchar *)r)[offset];
 
-            san_report_corruption(
-                (void *)r,
-                offset,
-                (uint)actual
-            );
-        }
-
-        memset((char *)r, 5, PGSIZE);
+      san_report_corruption((void *)r, offset, (uint)actual);
     }
 
-    return (void *)r;
+    memset((char *)r, 5, PGSIZE);
+  }
+
+  return (void *)r;
 }
 
 // Count free physical pages in the Free List
 int
 san_freepage_count(void)
 {
-    int count = 0;
-    struct run *r;
+  int count = 0;
+  struct run *r;
 
-    acquire(&kmem.lock);
+  acquire(&kmem.lock);
 
-    for (r = kmem.freelist; r != 0; r = r->next) {
-        count++;
-    }
+  for (r = kmem.freelist; r != 0; r = r->next) {
+    count++;
+  }
 
-    release(&kmem.lock);
+  release(&kmem.lock);
 
-    return count;
+  return count;
 }

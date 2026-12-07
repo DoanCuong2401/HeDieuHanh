@@ -8,10 +8,10 @@
  * The generator is deterministic; syscall return values and timing are not.
  */
 
-#define DEFAULT_SEED 1
+#define DEFAULT_SEED  1
 #define DEFAULT_COUNT 20
-#define MAX_COUNT 100
-#define DATA_SIZE 16
+#define MAX_COUNT     100
+#define DATA_SIZE     16
 
 static uint
 random_next(uint *state)
@@ -33,7 +33,9 @@ test_file_roundtrip(int id, uint *state)
   int fd, n, i;
 
   /* Unique deterministic name avoids collisions between testcases. */
-  path[0] = 'f'; path[1] = 'z'; path[2] = 'z';
+  path[0] = 'f';
+  path[1] = 'z';
+  path[2] = 'z';
   path[3] = '0' + (id / 100) % 10;
   path[4] = '0' + (id / 10) % 10;
   path[5] = '0' + id % 10;
@@ -198,11 +200,11 @@ main(int argc, char *argv[])
   if (argc >= 4 && strcmp(argv[3], "san") == 0) {
     int test_id = count + 1;
 
-      printf("[FUZZ-CASE] id=%d status=BEGIN\n", test_id);
+    printf("[FUZZ-CASE] id=%d status=BEGIN\n", test_id);
 
-      san_test();
+    san_test();
 
-      printf("[FUZZ-CASE] id=%d status=END\n", test_id);
+    printf("[FUZZ-CASE] id=%d status=END\n", test_id);
   }
 #endif
 

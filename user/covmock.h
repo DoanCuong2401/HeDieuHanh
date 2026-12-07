@@ -11,8 +11,7 @@
 #define COVMOCK_MAX_POINTS 1024
 
 static int
-covmock_collect(uint testcase_type, uint seed,
-                uint *points, int capacity)
+covmock_collect(uint testcase_type, uint seed, uint *points, int capacity)
 {
   uint base;
   uint value;
@@ -34,8 +33,7 @@ covmock_collect(uint testcase_type, uint seed,
     count = capacity;
 
   for (int i = 0; i < count; i++) {
-    points[i] = (base + ((value >> (i * 3)) & 31))
-                % COVMOCK_MAX_POINTS;
+    points[i] = (base + ((value >> (i * 3)) & 31)) % COVMOCK_MAX_POINTS;
   }
 
   return count;

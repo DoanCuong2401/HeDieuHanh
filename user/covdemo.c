@@ -64,7 +64,8 @@ measure_reads(const char *name, int fd, uint reads, int expected_byte,
   printf("%s: read expected=1 each, actual:", name);
   for (uint i = 0; i < reads; i++) {
     printf(" %d", actual[i]);
-    if (actual[i] != 1 || (expected_byte >= 0 && (uchar)data[i] != expected_byte))
+    if (actual[i] != 1 ||
+        (expected_byte >= 0 && (uchar)data[i] != expected_byte))
       failed = 1;
   }
   printf(", points:");
@@ -81,8 +82,8 @@ measure_reads(const char *name, int fd, uint reads, int expected_byte,
   suite_captured++;
   suite_events += count;
   suite_overflow |= result.header.overflow;
-  printf(", recorded=%u unique=%u overflow=%u [%s]\n",
-         count, unique, result.header.overflow, failed ? "FAIL" : "PASS");
+  printf(", recorded=%u unique=%u overflow=%u [%s]\n", count, unique,
+         result.header.overflow, failed ? "FAIL" : "PASS");
   return failed;
 }
 

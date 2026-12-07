@@ -12,8 +12,7 @@ check_points(uint *expected, uint count)
 
   if (n != (int)(sizeof(struct cov_header) + count * sizeof(uint)) ||
       result.header.version != COV_VERSION ||
-      result.header.capacity != COV_CAPACITY ||
-      result.header.count != count ||
+      result.header.capacity != COV_CAPACITY || result.header.count != count ||
       result.header.overflow != 0)
     return 0;
 
@@ -32,11 +31,9 @@ main(int argc, char *argv[])
    * Coverage must still contain getpid and exec from before exec.
    */
   if (argc == 2 && strcmp(argv[1], "afterexec") == 0) {
-    uint expected[] = {
-      COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_getpid,
-      COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_exec,
-      COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_getpid
-    };
+    uint expected[] = {COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_getpid,
+                       COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_exec,
+                       COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_getpid};
 
     getpid();
 
@@ -90,13 +87,10 @@ main(int argc, char *argv[])
    * That failure must preserve the existing coverage buffer.
    */
   char *badargs[] = {"/", 0};
-  uint expected[] = {
-    COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_getpid,
-    COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_exec
-  };
+  uint expected[] = {COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_getpid,
+                     COV_DISPATCH_VALID, COV_SYSCALL_BASE + SYS_exec};
 
-  if (cov_ctl(COV_RESET) != COV_OK ||
-      cov_ctl(COV_ENABLE) != COV_OK) {
+  if (cov_ctl(COV_RESET) != COV_OK || cov_ctl(COV_ENABLE) != COV_OK) {
     printf("FAIL: prepare failed-exec test\n");
     exit(1);
   }
@@ -105,8 +99,7 @@ main(int argc, char *argv[])
   int ret = exec("/", badargs);
   int stopped = cov_ctl(COV_DISABLE);
 
-  if (ret != -1 || stopped != COV_OK ||
-      !check_points(expected, 4)) {
+  if (ret != -1 || stopped != COV_OK || !check_points(expected, 4)) {
     printf("FAIL: failed exec preserves coverage\n");
     exit(1);
   }

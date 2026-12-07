@@ -29,17 +29,14 @@ main(void)
 
   r = corpus_get(&c, 0, &item);
   if (r == 0)
-    printf("Item 0: seed=%d type=%d\n",
-           (int)item.seed, (int)item.type);
+    printf("Item 0: seed=%d type=%d\n", (int)item.seed, (int)item.type);
 
   r = corpus_get(&c, 5, &item);
   printf("Invalid index result = %d (expected -1)\n", r);
 
-  if (c.count == 2 &&
-      corpus_get(&c, 0, &item) == 0 &&
-      item.seed == 100 && item.type == 0 &&
-      corpus_get(&c, 1, &item) == 0 &&
-      item.seed == 300 && item.type == 2)
+  if (c.count == 2 && corpus_get(&c, 0, &item) == 0 && item.seed == 100 &&
+      item.type == 0 && corpus_get(&c, 1, &item) == 0 && item.seed == 300 &&
+      item.type == 2)
     printf("CORPUS TEST: PASS\n");
   else
     printf("CORPUS TEST: FAIL\n");
