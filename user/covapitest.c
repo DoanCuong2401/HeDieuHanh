@@ -49,11 +49,9 @@ main(void)
   if (n != (int)(sizeof(struct cov_header) + 2 * sizeof(uint)))
     fatal("prepare coverage snapshot");
 
-  check(cov_read(0, &result, -1) == COV_ERR,
-        "reject negative receive size");
+  check(cov_read(0, &result, -1) == COV_ERR, "reject negative receive size");
 
-  check(cov_read(0, &result, 0) == COV_TOO_SMALL,
-        "reject zero receive size");
+  check(cov_read(0, &result, 0) == COV_TOO_SMALL, "reject zero receive size");
 
   /*
    * Address zero belongs to read-only user text in this xv6.
@@ -73,11 +71,11 @@ main(void)
   collect_getpid();
   n = cov_read(0, &result, sizeof(result));
   check(n == (int)(sizeof(struct cov_header) + 4 * sizeof(uint)) &&
-        result.header.count == 4 &&
-        result.point_ids[0] == COV_DISPATCH_VALID &&
-        result.point_ids[1] == COV_SYSCALL_BASE + SYS_getpid &&
-        result.point_ids[2] == COV_DISPATCH_VALID &&
-        result.point_ids[3] == COV_SYSCALL_BASE + SYS_getpid,
+          result.header.count == 4 &&
+          result.point_ids[0] == COV_DISPATCH_VALID &&
+          result.point_ids[1] == COV_SYSCALL_BASE + SYS_getpid &&
+          result.point_ids[2] == COV_DISPATCH_VALID &&
+          result.point_ids[3] == COV_SYSCALL_BASE + SYS_getpid,
         "re-enable preserves previous points");
 
   int reset_ok = 1;
@@ -90,8 +88,7 @@ main(void)
 
     if (n != (int)(sizeof(struct cov_header) + 2 * sizeof(uint)) ||
         result.header.version != COV_VERSION ||
-        result.header.capacity != COV_CAPACITY ||
-        result.header.count != 2 ||
+        result.header.capacity != COV_CAPACITY || result.header.count != 2 ||
         result.header.overflow != 0 ||
         result.point_ids[0] != COV_DISPATCH_VALID ||
         result.point_ids[1] != COV_SYSCALL_BASE + SYS_getpid)
@@ -167,18 +164,16 @@ main(void)
   }
 
   check(n == (int)(sizeof(struct cov_header) + 4 * sizeof(uint)) &&
-        result.header.count == 4 &&
-        result.header.overflow == 0 &&
-        result.point_ids[0] == COV_DISPATCH_VALID &&
-        result.point_ids[1] == COV_SYSCALL_BASE + SYS_getpid &&
-        result.point_ids[2] == COV_DISPATCH_VALID &&
-        result.point_ids[3] == COV_SYSCALL_BASE + SYS_exit,
+          result.header.count == 4 && result.header.overflow == 0 &&
+          result.point_ids[0] == COV_DISPATCH_VALID &&
+          result.point_ids[1] == COV_SYSCALL_BASE + SYS_getpid &&
+          result.point_ids[2] == COV_DISPATCH_VALID &&
+          result.point_ids[3] == COV_SYSCALL_BASE + SYS_exit,
         "read child after synchronized completion");
 
   status = -1;
   int reaped = wait(&status);
-  check(reaped == pid && status == 0,
-        "child cannot read parent coverage");
+  check(reaped == pid && status == 0, "child cannot read parent coverage");
 
   check(cov_read(pid, &result, sizeof(result)) == COV_ERR,
         "reject child PID after reaping");

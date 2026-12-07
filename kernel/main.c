@@ -3,9 +3,12 @@
 #include "memlayout.h"
 #include "riscv.h"
 #include "defs.h"
+#include "sanitizer.h"
 
 volatile static int started = 0;
-
+#ifdef SAN_W7_TEST
+extern void sanitizer_week7_planted_test(void);
+#endif
 // start() jumps here in supervisor mode on all CPUs.
 void
 main()
@@ -16,7 +19,18 @@ main()
     printk("\n");
     printk("xv6 kernel is booting\n");
     printk("\n");
-    kinit();            // physical page allocator
+    kinit(); // physical page allocator
+
+// Week 3 tests
+// sanitizer_selftest();
+// sanitizer_integration_test();
+
+// Week 4 tests
+// sanitizer_week4_selftest();
+#ifdef SAN_W7_TEST
+    sanitizer_week7_planted_test();
+#endif
+
     kvminit();          // create kernel page table
     kvminithart();      // turn on paging
     procinit();         // process table

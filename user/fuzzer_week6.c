@@ -5,10 +5,10 @@
 #include "covtrack.h"
 #include "corpus.h"
 
-#define DEFAULT_SEED 1
+#define DEFAULT_SEED  1
 #define DEFAULT_COUNT 20
-#define MAX_COUNT 100
-#define DATA_SIZE 16
+#define MAX_COUNT     100
+#define DATA_SIZE     16
 
 /*
  * Static buffer: struct cov_result is 4112 bytes,
@@ -197,8 +197,7 @@ coverage_hash(const uint *points, uint count)
  *  -1  coverage setup, collection, or validation error
  */
 static int
-run_measured_case(int id, uint seed,
-                  uint *type, int *point_count,
+run_measured_case(int id, uint seed, uint *type, int *point_count,
                   uint *signature, uint *final_state)
 {
   uint state = seed;
@@ -227,18 +226,16 @@ run_measured_case(int id, uint seed,
 
   if (result.header.version != COV_VERSION ||
       result.header.capacity != COV_CAPACITY ||
-      result.header.count > COV_CAPACITY ||
-      result.header.overflow != 0)
+      result.header.count > COV_CAPACITY || result.header.overflow != 0)
     return -1;
 
-  if (bytes != (int)(sizeof(struct cov_header) +
-                     result.header.count * sizeof(uint)))
+  if (bytes !=
+      (int)(sizeof(struct cov_header) + result.header.count * sizeof(uint)))
     return -1;
 
   *point_count = (int)result.header.count;
 
-  *signature = coverage_hash(
-      result.point_ids, result.header.count);
+  *signature = coverage_hash(result.point_ids, result.header.count);
 
   return 0;
 }
@@ -302,16 +299,14 @@ main(int argc, char *argv[])
 
     printf("\n--- Testcase %d ---\n", i + 1);
 
-    if (run_measured_case(
-          i + 1, case_seed,
-          &type, &point_count, &signature, &state) < 0) {
+    if (run_measured_case(i + 1, case_seed, &type, &point_count, &signature,
+                          &state) < 0) {
       printf("Coverage collection: FAIL\n");
       failed = 1;
       continue;
     }
 
-    new_points = covtrack_process(
-        &tracker, result.point_ids, point_count);
+    new_points = covtrack_process(&tracker, result.point_ids, point_count);
 
     if (new_points < 0) {
       printf("Coverage tracking: FAIL\n");
@@ -319,9 +314,8 @@ main(int argc, char *argv[])
       continue;
     }
 
-    added = corpus_add_replay(
-        &corpus, (uint)(i + 1),
-        case_seed, type, (uint)new_points);
+    added = corpus_add_replay(&corpus, (uint)(i + 1), case_seed, type,
+                              (uint)new_points);
 
     if (added == 1)
       corpus_hash[corpus.count - 1] = signature;
@@ -351,41 +345,33 @@ main(int argc, char *argv[])
       continue;
     }
 
-    printf("\nReplay %d: original TC %d, seed=%d\n",
-           j + 1, (int)saved.id, (int)saved.seed);
+    printf("\nReplay %d: original TC %d, seed=%d\n", j + 1, (int)saved.id,
+           (int)saved.seed);
 
-    if (run_measured_case(
-          (int)saved.id, saved.seed,
-          &replay_type, &replay_point_count,
-          &replay_signature, 0) < 0) {
+    if (run_measured_case((int)saved.id, saved.seed, &replay_type,
+                          &replay_point_count, &replay_signature, 0) < 0) {
       printf("  Replay: FAIL (coverage collection)\n");
       replay_ok = 0;
       continue;
     }
 
-    if (replay_type == saved.type &&
-        replay_signature == corpus_hash[j]) {
-      printf("  Type: %d (expected %d)\n",
-             (int)replay_type, (int)saved.type);
-      printf("  Kernel coverage points: %d\n",
-             replay_point_count);
+    if (replay_type == saved.type && replay_signature == corpus_hash[j]) {
+      printf("  Type: %d (expected %d)\n", (int)replay_type, (int)saved.type);
+      printf("  Kernel coverage points: %d\n", replay_point_count);
       printf("  Coverage signature: MATCH\n");
       printf("  Replay: PASS\n");
     } else {
-      printf("  Type: %d (expected %d)\n",
-             (int)replay_type, (int)saved.type);
+      printf("  Type: %d (expected %d)\n", (int)replay_type, (int)saved.type);
       printf("  Coverage signature: MISMATCH\n");
       printf("  Replay: FAIL\n");
       replay_ok = 0;
     }
   }
 
-  printf("\nCorpus replay result: %s\n",
-         replay_ok ? "PASS" : "FAIL");
+  printf("\nCorpus replay result: %s\n", replay_ok ? "PASS" : "FAIL");
 
   printf("\n=== WEEK 6 SUMMARY ===\n");
-  printf("Total unique kernel coverage points: %d\n",
-         (int)tracker.total_seen);
+  printf("Total unique kernel coverage points: %d\n", (int)tracker.total_seen);
   printf("Corpus entries: %d\n", (int)corpus.count);
   printf("=== FUZZING COMPLETED ===\n");
 

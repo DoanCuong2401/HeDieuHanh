@@ -110,5 +110,5 @@ struct proc {
   uint cov_count;
   uint cov_capacity;
   uint cov_overflow;
-    int cov_enabled;             // Coverage collection enabled
+  int cov_enabled; // Coverage collection enabled
 };

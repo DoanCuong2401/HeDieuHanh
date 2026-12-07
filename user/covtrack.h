@@ -4,8 +4,8 @@
 #include "kernel/types.h"
 
 #define COVTRACK_MAX_POINTS 1024
-#define COVTRACK_WORD_BITS 32
-#define COVTRACK_WORDS (COVTRACK_MAX_POINTS / COVTRACK_WORD_BITS)
+#define COVTRACK_WORD_BITS  32
+#define COVTRACK_WORDS      (COVTRACK_MAX_POINTS / COVTRACK_WORD_BITS)
 
 struct cov_tracker {
   uint bitmap[COVTRACK_WORDS];
@@ -59,8 +59,7 @@ covtrack_add(struct cov_tracker *tracker, uint point_id)
  * Return -1 if an invalid point ID is encountered.
  */
 static int
-covtrack_process(struct cov_tracker *tracker,
-                 const uint *points, int count)
+covtrack_process(struct cov_tracker *tracker, const uint *points, int count)
 {
   int i;
   int new_points = 0;

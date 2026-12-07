@@ -61,9 +61,9 @@ main(void)
 
   n = cov_read(0, &result, sizeof(result));
   check(n == (int)(sizeof(struct cov_header) + 2 * sizeof(uint)) &&
-        result.header.count == 2 &&
-        result.point_ids[0] == COV_DISPATCH_VALID &&
-        result.point_ids[1] == COV_SYSCALL_BASE + SYS_fork,
+          result.header.count == 2 &&
+          result.point_ids[0] == COV_DISPATCH_VALID &&
+          result.point_ids[1] == COV_SYSCALL_BASE + SYS_fork,
         "parent buffer contains only its fork");
 
   /*
@@ -86,19 +86,17 @@ main(void)
   }
 
   check(n == (int)(sizeof(struct cov_header) + 4 * sizeof(uint)) &&
-        result.header.version == COV_VERSION &&
-        result.header.capacity == COV_CAPACITY &&
-        result.header.count == 4 &&
-        result.header.overflow == 0 &&
-        result.point_ids[0] == COV_DISPATCH_VALID &&
-        result.point_ids[1] == COV_SYSCALL_BASE + SYS_getpid &&
-        result.point_ids[2] == COV_DISPATCH_VALID &&
-        result.point_ids[3] == COV_SYSCALL_BASE + SYS_exit,
+          result.header.version == COV_VERSION &&
+          result.header.capacity == COV_CAPACITY && result.header.count == 4 &&
+          result.header.overflow == 0 &&
+          result.point_ids[0] == COV_DISPATCH_VALID &&
+          result.point_ids[1] == COV_SYSCALL_BASE + SYS_getpid &&
+          result.point_ids[2] == COV_DISPATCH_VALID &&
+          result.point_ids[3] == COV_SYSCALL_BASE + SYS_exit,
         "read zombie child coverage including exit");
 
   again = cov_read(pid, &repeated, sizeof(repeated));
-  check(n > 0 && again == n &&
-        memcmp(&result, &repeated, (uint)n) == 0,
+  check(n > 0 && again == n && memcmp(&result, &repeated, (uint)n) == 0,
         "child coverage remains stable before wait");
 
   status = -1;

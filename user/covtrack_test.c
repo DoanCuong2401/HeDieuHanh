@@ -30,8 +30,7 @@ main(void)
   result = covtrack_process(&tracker, points4, 3);
   printf("TC4: new points = %d (expected 3)\n", result);
 
-  printf("Total unique points = %d (expected 7)\n",
-         (int)tracker.total_seen);
+  printf("Total unique points = %d (expected 7)\n", (int)tracker.total_seen);
 
   if (tracker.total_seen == 7)
     printf("COVERAGE TRACKER: PASS\n");

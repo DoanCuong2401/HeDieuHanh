@@ -11,9 +11,8 @@
 extern struct proc proc[NPROC];
 extern struct spinlock wait_lock;
 
-typedef char cov_buffer_size_check[
-  COV_CAPACITY * sizeof(uint) <= PGSIZE ? 1 : -1
-];
+typedef char
+  cov_buffer_size_check[COV_CAPACITY * sizeof(uint) <= PGSIZE ? 1 : -1];
 
 /* Called before allocproc() can fail and call freeproc(). */
 void
@@ -114,8 +113,7 @@ covhit(uint point_id)
  * No allocation, user copy, or sleeping is allowed here.
  */
 static int
-covsnapshot(struct proc *target, struct cov_header *header,
-            uint *points)
+covsnapshot(struct proc *target, struct cov_header *header, uint *points)
 {
   if (target->cov_buffer == 0)
     return COV_NO_BUFFER;
@@ -129,8 +127,7 @@ covsnapshot(struct proc *target, struct cov_header *header,
   header->capacity = target->cov_capacity;
   header->overflow = target->cov_overflow ? 1 : 0;
 
-  memmove(points, target->cov_buffer,
-          header->count * sizeof(uint));
+  memmove(points, target->cov_buffer, header->count * sizeof(uint));
 
   return COV_OK;
 }
@@ -181,8 +178,7 @@ covread(int pid, uint64 dst, int buf_bytes)
      */
     acquire(&wait_lock);
 
-    for (struct proc *target = proc;
-         target < &proc[NPROC]; target++) {
+    for (struct proc *target = proc; target < &proc[NPROC]; target++) {
       acquire(&target->lock);
 
       if (target->pid == pid && target->parent == caller) {
@@ -215,8 +211,7 @@ covread(int pid, uint64 dst, int buf_bytes)
   }
 
   /* Validate the complete destination range without overflow. */
-  if (dst >= caller->sz ||
-      (uint64)total_bytes > caller->sz - dst) {
+  if (dst >= caller->sz || (uint64)total_bytes > caller->sz - dst) {
     kfree((void *)points);
     return COV_ERR;
   }
@@ -226,15 +221,14 @@ covread(int pid, uint64 dst, int buf_bytes)
    * A copy failure may leave partial data in user space.
    * User code must accept data only after a successful return.
    */
-  if (copyout(caller->pagetable, caller->sz, dst,
-              (char *)&header, sizeof(header)) < 0) {
+  if (copyout(caller->pagetable, caller->sz, dst, (char *)&header,
+              sizeof(header)) < 0) {
     kfree((void *)points);
     return COV_ERR;
   }
 
   if (point_bytes != 0 &&
-      copyout(caller->pagetable, caller->sz,
-              dst + sizeof(header),
+      copyout(caller->pagetable, caller->sz, dst + sizeof(header),
               (char *)points, point_bytes) < 0) {
     kfree((void *)points);
     return COV_ERR;

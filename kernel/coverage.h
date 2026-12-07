@@ -8,7 +8,7 @@
  * These are NOT syscall numbers.
  */
 
-#define COV_VERSION 1
+#define COV_VERSION  1
 #define COV_CAPACITY 1024
 
 /* Operations for cov_ctl(). */
@@ -17,11 +17,11 @@
 #define COV_DISABLE 3
 
 /* API return values. */
-#define COV_OK          0
-#define COV_ERR        -1
-#define COV_BUSY       -2
-#define COV_TOO_SMALL  -3
-#define COV_NO_BUFFER  -4
+#define COV_OK        0
+#define COV_ERR       -1
+#define COV_BUSY      -2
+#define COV_TOO_SMALL -3
+#define COV_NO_BUFFER -4
 
 /* Manually assigned coverage points. */
 #define COV_DISPATCH_VALID    1
@@ -62,16 +62,10 @@ struct cov_result {
 };
 
 /* Compile-time checks for the shared data format. */
-typedef char cov_uint_size_check[
-  sizeof(uint) == 4 ? 1 : -1
-];
+typedef char cov_uint_size_check[sizeof(uint) == 4 ? 1 : -1];
 
-typedef char cov_header_size_check[
-  sizeof(struct cov_header) == 16 ? 1 : -1
-];
+typedef char cov_header_size_check[sizeof(struct cov_header) == 16 ? 1 : -1];
 
-typedef char cov_result_size_check[
-  sizeof(struct cov_result) == 4112 ? 1 : -1
-];
+typedef char cov_result_size_check[sizeof(struct cov_result) == 4112 ? 1 : -1];
 
 #endif

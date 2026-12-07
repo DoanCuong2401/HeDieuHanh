@@ -45,3 +45,4 @@ entry("uptime");
 entry("sync");
 entry("cov_ctl");
 entry("cov_read");
+entry("san_test");

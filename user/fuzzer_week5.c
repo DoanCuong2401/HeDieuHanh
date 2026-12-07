@@ -11,10 +11,10 @@
  * The generator is deterministic; syscall return values and timing are not.
  */
 
-#define DEFAULT_SEED 1
+#define DEFAULT_SEED  1
 #define DEFAULT_COUNT 20
-#define MAX_COUNT 100
-#define DATA_SIZE 16
+#define MAX_COUNT     100
+#define DATA_SIZE     16
 
 static uint
 random_next(uint *state)
@@ -36,7 +36,9 @@ test_file_roundtrip(int id, uint *state)
   int fd, n, i;
 
   /* Unique deterministic name avoids collisions between testcases. */
-  path[0] = 'f'; path[1] = 'z'; path[2] = 'z';
+  path[0] = 'f';
+  path[1] = 'z';
+  path[2] = 'z';
   path[3] = '0' + (id / 100) % 10;
   path[4] = '0' + (id / 10) % 10;
   path[5] = '0' + id % 10;
@@ -220,25 +222,22 @@ main(int argc, char *argv[])
 
     type = run_testcase(i + 1, &state);
 
-    point_count = covmock_collect(
-        type, case_seed, points, 8);
+    point_count = covmock_collect(type, case_seed, points, 8);
 
     if (point_count < 0) {
       printf("Coverage collection failed\n");
       continue;
     }
 
-    new_points = covtrack_process(
-        &tracker, points, point_count);
+    new_points = covtrack_process(&tracker, points, point_count);
 
     if (new_points < 0) {
       printf("Coverage tracking failed\n");
       continue;
     }
 
-    added = corpus_add_replay(
-        &corpus, (uint)(i + 1), case_seed,
-        type, (uint)new_points);
+    added = corpus_add_replay(&corpus, (uint)(i + 1), case_seed, type,
+                              (uint)new_points);
 
     printf("Testcase type: %d\n", (int)type);
     printf("Simulated coverage points: %d\n", point_count);
@@ -251,8 +250,7 @@ main(int argc, char *argv[])
     else
       printf("Corpus: full\n");
 
-    printf("Replay state: %d, type: %d\n",
-           (int)case_seed, (int)type);
+    printf("Replay state: %d, type: %d\n", (int)case_seed, (int)type);
   }
 
   /*
@@ -271,19 +269,16 @@ main(int argc, char *argv[])
 
     replay_state = saved.seed;
 
-    printf("\nReplay %d: original TC %d, seed=%d\n",
-           j + 1, (int)saved.id, (int)saved.seed);
+    printf("\nReplay %d: original TC %d, seed=%d\n", j + 1, (int)saved.id,
+           (int)saved.seed);
 
     replay_type = run_testcase((int)saved.id, &replay_state);
 
-    replay_point_count = covmock_collect(
-        replay_type, saved.seed, points, 8);
+    replay_point_count = covmock_collect(replay_type, saved.seed, points, 8);
 
     if (replay_type == saved.type && replay_point_count >= 0) {
-      printf("  Type: %d (expected %d)\n",
-             (int)replay_type, (int)saved.type);
-      printf("  Simulated coverage points: %d\n",
-             replay_point_count);
+      printf("  Type: %d (expected %d)\n", (int)replay_type, (int)saved.type);
+      printf("  Simulated coverage points: %d\n", replay_point_count);
       printf("  Replay: PASS\n");
     } else {
       printf("  Replay: FAIL (type or coverage generation mismatch)\n");
@@ -291,12 +286,10 @@ main(int argc, char *argv[])
     }
   }
 
-  printf("\nCorpus replay result: %s\n",
-         replay_ok ? "PASS" : "FAIL");
+  printf("\nCorpus replay result: %s\n", replay_ok ? "PASS" : "FAIL");
 
   printf("\n=== WEEK 5 SUMMARY ===\n");
-  printf("Total unique coverage points: %d\n",
-         (int)tracker.total_seen);
+  printf("Total unique coverage points: %d\n", (int)tracker.total_seen);
   printf("Corpus entries: %d\n", (int)corpus.count);
   printf("=== FUZZING COMPLETED ===\n");
 
