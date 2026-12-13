@@ -1,0 +1,12 @@
+test_empty_directory (__main__.SanitizerToolsTest) ... ok
+test_empty_log (__main__.SanitizerToolsTest) ... ok
+test_incomplete_summary (__main__.SanitizerToolsTest) ... ok
+test_invalid_event_count (__main__.SanitizerToolsTest) ... ok
+test_invalid_json (__main__.SanitizerToolsTest) ... ok
+test_missing_arguments (__main__.SanitizerToolsTest) ... ok
+test_missing_log (__main__.SanitizerToolsTest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.220s
+
+OK

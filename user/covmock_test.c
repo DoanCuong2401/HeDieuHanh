@@ -51,8 +51,10 @@ main(void)
 
   if (pass)
     printf("COVERAGE MOCK TEST: PASS\n");
-  else
+  else {
     printf("COVERAGE MOCK TEST: FAIL\n");
+    exit(1);
+  }
 
   exit(0);
 }

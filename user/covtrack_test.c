@@ -13,6 +13,7 @@ main(void)
   uint points4[] = {256, 257, 280};
 
   int result;
+  int pass = 1;
 
   covtrack_init(&tracker);
 
@@ -20,22 +21,32 @@ main(void)
 
   result = covtrack_process(&tracker, points1, 3);
   printf("TC1: new points = %d (expected 3)\n", result);
+  if (result != 3)
+    pass = 0;
 
   result = covtrack_process(&tracker, points2, 3);
   printf("TC2: new points = %d (expected 0)\n", result);
+  if (result != 0)
+    pass = 0;
 
   result = covtrack_process(&tracker, points3, 2);
   printf("TC3: new points = %d (expected 1)\n", result);
+  if (result != 1)
+    pass = 0;
 
   result = covtrack_process(&tracker, points4, 3);
   printf("TC4: new points = %d (expected 3)\n", result);
+  if (result != 3)
+    pass = 0;
 
   printf("Total unique points = %d (expected 7)\n", (int)tracker.total_seen);
 
-  if (tracker.total_seen == 7)
+  if (pass && tracker.total_seen == 7)
     printf("COVERAGE TRACKER: PASS\n");
-  else
+  else {
     printf("COVERAGE TRACKER: FAIL\n");
+    exit(1);
+  }
 
   exit(0);
 }
