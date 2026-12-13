@@ -89,3 +89,31 @@
 - Repeated memory recovery is tested sequentially.
 - Memory accounting does not provide complete leak attribution.
 - Independent bug discoveries require separate evidence.
+
+## Latest integration update
+
+Source baseline: 8951e07
+
+| Component | Status |
+|---|---|
+| Coverage buffer resource recovery | VERIFIED |
+| Fixed workload performance benchmark | VERIFIED |
+| File I/O length validation | PASS |
+| File I/O content validation | PASS |
+| Temporary file cleanup | VERIFIED |
+| Integration CI | PASS |
+
+### Related pull requests
+
+- PR #26: Coverage buffer resource lifecycle.
+- PR #27: Fixed workload performance evaluation.
+- PR #28: File I/O integrity regression.
+
+### Remaining limitations
+
+- Fixed workload benchmark is not a direct fuzzer benchmark.
+- File integrity regression is an independent functional test.
+- Full-session fuzzer coverage growth remains unverified.
+- Independent bug discoveries remain unverified.
+- Minimal reproducers and discovered-bug replay remain unverified.
+- Aggregate memory accounting is not complete leak attribution.
