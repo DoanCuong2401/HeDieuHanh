@@ -27,6 +27,7 @@ main()
     kinit(); // physical page allocator
 
 #ifdef SAN_MEM_TEST
+    san_mem_consistency_test();
     sanitizer_mem_accounting_test();
 #endif
 
@@ -51,7 +52,11 @@ main()
     iinit();            // inode table
     fileinit();         // file table
     virtio_disk_init(); // emulated hard disk
-    userinit();         // first user process
+#ifdef SAN_MEM_TEST
+    san_pagetable_lifecycle_test();
+#endif
+
+    userinit(); // first user process
 
     __atomic_store_n(&started, 1, __ATOMIC_RELEASE);
   } else {

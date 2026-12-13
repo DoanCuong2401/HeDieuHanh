@@ -149,3 +149,31 @@ san_get_mem_stats(struct san_mem_stats *out)
   *out = kmem.stats;
   release(&kmem.lock);
 }
+
+// Check consistency of a memory accounting snapshot.
+int
+san_mem_stats_consistent(const struct san_mem_stats *s)
+{
+  if (s == 0)
+    return 0;
+
+  if (s->free_pages > s->total_pages)
+    return 0;
+
+  if (s->allocated_pages != s->total_pages - s->free_pages)
+    return 0;
+
+  if (s->free_count > s->alloc_count)
+    return 0;
+
+  if (s->allocated_pages != s->alloc_count - s->free_count)
+    return 0;
+
+  if (s->peak_allocated < s->allocated_pages)
+    return 0;
+
+  if (s->peak_allocated > s->total_pages)
+    return 0;
+
+  return 1;
+}

@@ -1,0 +1,8 @@
+test,cpus,result,evidence
+Memory Consistency,1,PASS,results/memory-consistency/cpu1.log
+Memory Consistency,4,PASS,results/memory-consistency/cpu4.log
+Page Table Recovery,1,PASS,results/memory-lifecycle/cpu1-100cycles.log
+Page Table Recovery,4,PASS,results/memory-lifecycle/cpu4-100cycles.log
+Process Memory,1,PASS,results/process-memory/cpu1.log
+Process Memory,4,PASS,results/process-memory/cpu4.log
+Process Accounting,4,PASS,results/process-accounting/cpu4.log

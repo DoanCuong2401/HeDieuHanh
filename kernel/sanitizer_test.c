@@ -370,3 +370,117 @@ sanitizer_mem_accounting_test(void)
 
   printk("[MEM-ACCOUNTING] RESULT: %s\n", ok ? "PASS" : "FAIL");
 }
+
+void
+san_mem_consistency_test(void)
+{
+  struct san_mem_stats base;
+  struct san_mem_stats test;
+  int passed = 0;
+  int i;
+  int expected;
+  int actual;
+
+  san_get_mem_stats(&test);
+
+  actual = san_mem_stats_consistent(&test);
+
+  printk("[MEM-CONSISTENCY] MC01: %s\n", actual ? "PASS" : "FAIL");
+
+  passed += actual == 1;
+
+  base.total_pages = 100;
+  base.free_pages = 80;
+  base.allocated_pages = 20;
+  base.alloc_count = 30;
+  base.free_count = 10;
+  base.peak_allocated = 25;
+
+  for (i = 2; i <= 8; i++) {
+    test = base;
+    expected = (i == 2);
+
+    switch (i) {
+    case 3:
+      test.free_pages = 101;
+      break;
+    case 4:
+      test.allocated_pages = 21;
+      break;
+    case 5:
+      test.free_count = 31;
+      break;
+    case 6:
+      test.alloc_count = 31;
+      break;
+    case 7:
+      test.peak_allocated = 19;
+      break;
+    case 8:
+      test.peak_allocated = 101;
+      break;
+    }
+
+    actual = san_mem_stats_consistent(&test);
+
+    printk("[MEM-CONSISTENCY] MC0%d: %s\n", i,
+           actual == expected ? "PASS" : "FAIL");
+
+    passed += actual == expected;
+  }
+
+  printk("[MEM-CONSISTENCY] TOTAL: %d/8\n", passed);
+
+  printk("[MEM-CONSISTENCY] RESULT: %s\n", passed == 8 ? "PASS" : "FAIL");
+}
+
+// Verify repeated recovery of ordinary user address spaces.
+void
+san_pagetable_lifecycle_test(void)
+{
+  struct san_mem_stats before;
+  struct san_mem_stats during;
+  struct san_mem_stats after;
+  pagetable_t pt;
+  uint64 size;
+  int passed = 0;
+
+  san_get_mem_stats(&before);
+
+  if (!san_mem_stats_consistent(&before)) {
+    printk("[MEM-LIFECYCLE] BASELINE: FAIL\n");
+    return;
+  }
+
+  for (int i = 0; i < 100; i++) {
+    pt = uvmcreate();
+
+    if (pt == 0)
+      break;
+
+    size = uvmalloc(pt, 0, 8192, PTE_W);
+
+    if (size != 8192) {
+      uvmfree(pt, size);
+      break;
+    }
+
+    san_get_mem_stats(&during);
+
+    uvmfree(pt, size);
+
+    san_get_mem_stats(&after);
+
+    if (!san_mem_stats_consistent(&during) ||
+        !san_mem_stats_consistent(&after) ||
+        during.allocated_pages <= before.allocated_pages ||
+        after.free_pages != before.free_pages ||
+        after.allocated_pages != before.allocated_pages)
+      break;
+
+    passed++;
+  }
+
+  printk("[MEM-LIFECYCLE] CYCLES: %d/100\n", passed);
+  printk("[MEM-LIFECYCLE] RESULT: %s\n", passed == 100 ? "PASS" : "FAIL");
+}
