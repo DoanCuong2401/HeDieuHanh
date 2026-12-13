@@ -10,6 +10,8 @@ jobs:
       - run: make kernel/kernel fs.img
       - run: ./test-xv6.py usertests
       - run: ./test-xv6.py crash
+      - name: Sanitizer reporting unit tests
+        run: python3 tools/test_san_tools.py
       - name: Coverage regression CPU 1
         run: CPUS=1 ./test-xv6.py coverage
       - name: Coverage regression CPU 4

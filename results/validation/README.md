@@ -30,3 +30,20 @@ tool correctness.
 
 They do not demonstrate five independently discovered bugs,
 full-session coverage growth, or a complete memory leak detector.
+
+## Crash recovery regression
+
+- crash-regression-cpu1.log
+
+Source commit: 42320e0
+Configuration: CPUS=1
+Result: PASS
+
+Validated filesystem log recovery, orphaned file recovery,
+and orphaned directory recovery.
+
+## Source formatting
+
+Tool: clang-format 22.1.8
+Result: PASS
+Scope: kernel, user and mkfs C source and header files.
