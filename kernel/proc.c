@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "sanitizer.h"
 
 struct cpu cpus[NCPU];
 
@@ -174,6 +175,15 @@ freeproc(struct proc *p)
   p->killed = 0;
   p->xstate = 0;
   p->state = UNUSED;
+
+#ifdef SAN_MEM_TEST
+  struct san_mem_stats snapshot;
+
+  san_get_mem_stats(&snapshot);
+
+  printk("[PROC-ACCOUNTING] CONSISTENCY: %s\n",
+         san_mem_stats_consistent(&snapshot) ? "PASS" : "FAIL");
+#endif
 }
 
 // Create a user page table for a given process, with no user memory,

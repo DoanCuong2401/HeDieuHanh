@@ -20,5 +20,8 @@ struct san_mem_stats {
 };
 
 void san_get_mem_stats(struct san_mem_stats *out);
+void san_mem_consistency_test(void);
+void san_pagetable_lifecycle_test(void);
+int san_mem_stats_consistent(const struct san_mem_stats *s);
 void sanitizer_week4_selftest(void);
 #endif
