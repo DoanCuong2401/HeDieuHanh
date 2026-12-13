@@ -1,0 +1,29 @@
+test_decreasing_coverage (test_coverage_tools.CoverageValidatorTests) ... ok
+test_empty_csv (test_coverage_tools.CoverageValidatorTests) ... ok
+test_invalid_cumulative (test_coverage_tools.CoverageValidatorTests) ... ok
+test_invalid_initial_snapshot (test_coverage_tools.CoverageValidatorTests) ... ok
+test_invalid_sequence (test_coverage_tools.CoverageValidatorTests) ... ok
+test_negative_counter (test_coverage_tools.CoverageValidatorTests) ... ok
+test_new_exceeds_recorded (test_coverage_tools.CoverageValidatorTests) ... ok
+test_repeated_coverage (test_coverage_tools.CoverageValidatorTests) ... ok
+test_valid_baseline (test_coverage_tools.CoverageValidatorTests) ... ok
+test_empty_statistics (test_mem_tools.MemoryToolsTests) ... ok
+test_insufficient_snapshots (test_mem_tools.MemoryToolsTests) ... ok
+test_invalid_counters (test_mem_tools.MemoryToolsTests) ... ok
+test_invalid_peak (test_mem_tools.MemoryToolsTests) ... ok
+test_invalid_total (test_mem_tools.MemoryToolsTests) ... ok
+test_outstanding_allocation (test_mem_tools.MemoryToolsTests) ... ok
+test_successful_recovery (test_mem_tools.MemoryToolsTests) ... ok
+test_valid_statistics (test_mem_tools.MemoryToolsTests) ... ok
+test_empty_directory (test_san_tools.SanitizerToolsTest) ... ok
+test_empty_log (test_san_tools.SanitizerToolsTest) ... ok
+test_incomplete_summary (test_san_tools.SanitizerToolsTest) ... ok
+test_invalid_event_count (test_san_tools.SanitizerToolsTest) ... ok
+test_invalid_json (test_san_tools.SanitizerToolsTest) ... ok
+test_missing_arguments (test_san_tools.SanitizerToolsTest) ... ok
+test_missing_log (test_san_tools.SanitizerToolsTest) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.450s
+
+OK
