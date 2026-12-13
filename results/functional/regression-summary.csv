@@ -1,0 +1,4 @@
+test,cpus,result,source
+Coverage,1,PASS,mem-accounting-coverage-cpu1.log
+Coverage,4,PASS,mem-accounting-coverage-cpu4.log
+Usertests,1,PASS,mem-accounting-usertests-cpu1.log
