@@ -23,6 +23,8 @@ struct run {
 struct {
   struct spinlock lock;
   struct run *freelist;
+  struct san_mem_stats stats;
+  int initialized;
 } kmem;
 
 void
@@ -30,6 +32,10 @@ kinit()
 {
   initlock(&kmem.lock, "kmem");
   freerange(end, (void *)PHYSTOP);
+
+  acquire(&kmem.lock);
+  kmem.initialized = 1;
+  release(&kmem.lock);
 }
 
 void
@@ -61,6 +67,16 @@ kfree(void *pa)
   acquire(&kmem.lock);
   r->next = kmem.freelist;
   kmem.freelist = r;
+
+  kmem.stats.free_pages++;
+
+  if (kmem.initialized) {
+    kmem.stats.free_count++;
+    kmem.stats.allocated_pages--;
+  } else {
+    kmem.stats.total_pages++;
+  }
+
   release(&kmem.lock);
 }
 
@@ -76,8 +92,16 @@ kalloc(void)
 
   r = kmem.freelist;
 
-  if (r)
+  if (r) {
     kmem.freelist = r->next;
+
+    kmem.stats.free_pages--;
+    kmem.stats.allocated_pages++;
+    kmem.stats.alloc_count++;
+
+    if (kmem.stats.allocated_pages > kmem.stats.peak_allocated)
+      kmem.stats.peak_allocated = kmem.stats.allocated_pages;
+  }
 
   release(&kmem.lock);
 
@@ -112,4 +136,16 @@ san_freepage_count(void)
   release(&kmem.lock);
 
   return count;
+}
+
+// Obtain a consistent memory statistics snapshot.
+void
+san_get_mem_stats(struct san_mem_stats *out)
+{
+  if (out == 0)
+    return;
+
+  acquire(&kmem.lock);
+  *out = kmem.stats;
+  release(&kmem.lock);
 }
