@@ -11,6 +11,11 @@
 extern struct proc proc[NPROC];
 extern struct spinlock wait_lock;
 
+#ifdef SAN_MEM_TEST
+static uint64 buffers_allocated;
+static uint64 buffers_freed;
+#endif
+
 typedef char
   cov_buffer_size_check[COV_CAPACITY * sizeof(uint) <= PGSIZE ? 1 : -1];
 
@@ -31,8 +36,13 @@ covprocfree(struct proc *p)
 {
   p->cov_enabled = 0;
 
-  if (p->cov_buffer != 0)
+  if (p->cov_buffer != 0) {
     kfree((void *)p->cov_buffer);
+#ifdef SAN_MEM_TEST
+    uint64 freed = __sync_add_and_fetch(&buffers_freed, 1);
+    printk("[COV-RESOURCE] freed=%d\n", (int)freed);
+#endif
+  }
 
   covprocinit(p);
 }
@@ -65,6 +75,10 @@ covcontrol(int op)
       memset(buffer, 0, PGSIZE);
 
       p->cov_buffer = buffer;
+#ifdef SAN_MEM_TEST
+      uint64 allocated = __sync_add_and_fetch(&buffers_allocated, 1);
+      printk("[COV-RESOURCE] allocated=%d\n", (int)allocated);
+#endif
       p->cov_count = 0;
       p->cov_capacity = COV_CAPACITY;
       p->cov_overflow = 0;
