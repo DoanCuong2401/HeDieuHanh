@@ -1,6 +1,6 @@
 Namespace(testrex='usertests', q=False)
 make: 'kernel/kernel' is up to date.
-mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_fuzzer user/_fuzzer_week5 user/_fuzzer_week6 user/_fuzzer_week7 user/_covtrack_test user/_corpus_test user/_covmock_test user/_coverage_test user/_covchildtest user/_covreadtest user/_covapitest user/_covexectest user/_covdemo 
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_fuzzer user/_fuzzer_week5 user/_fuzzer_week6 user/_fuzzer_week7 user/_covtrack_test user/_corpus_test user/_covmock_test user/_coverage_test user/_covchildtest user/_covreadtest user/_covapitest user/_covexectest user/_covdemo
 nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 7953 total 8000
 balloc: first 1541 blocks have been allocated
 balloc: write bitmap block at sector 46
