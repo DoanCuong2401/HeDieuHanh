@@ -76,8 +76,7 @@ covcontrol(int op)
 
       p->cov_buffer = buffer;
 #ifdef SAN_MEM_TEST
-      uint64 allocated =
-        __sync_add_and_fetch(&buffers_allocated, 1);
+      uint64 allocated = __sync_add_and_fetch(&buffers_allocated, 1);
       printk("[COV-RESOURCE] allocated=%d\n", (int)allocated);
 #endif
       p->cov_count = 0;
