@@ -336,7 +336,6 @@ sanitizer_mem_accounting_test(void)
          (int)after.alloc_count, (int)after.free_count,
          (int)after.peak_allocated);
 
-
   // Verify resource recovery across repeated allocation cycles.
   struct san_mem_stats cycle_before;
   struct san_mem_stats cycle_after;
