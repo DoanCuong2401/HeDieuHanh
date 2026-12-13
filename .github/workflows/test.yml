@@ -10,6 +10,10 @@ jobs:
       - run: make kernel/kernel fs.img
       - run: ./test-xv6.py usertests
       - run: ./test-xv6.py crash
+      - name: Coverage regression CPU 1
+        run: CPUS=1 ./test-xv6.py coverage
+      - name: Coverage regression CPU 4
+        run: CPUS=4 ./test-xv6.py coverage
 
   macos:
     runs-on: macos-latest

@@ -226,6 +226,9 @@ def test_coverage():
         ("covreadtest", "ALL COVERAGE READ TESTS PASSED", 30),
         ("covapitest", "ALL COVERAGE API TESTS PASSED", 30),
         ("covexectest", "ALL COVERAGE EXEC TESTS PASSED", 30),
+        ("covmock_test", "COVERAGE MOCK TEST: PASS", 30),
+        ("covtrack_test", "COVERAGE TRACKER: PASS", 30),
+        ("corpus_test", "CORPUS TEST: PASS", 30),
         ("usertests -q", "ALL TESTS PASSED", 300),
     )
     prompt = r"^\$ "
@@ -252,6 +255,7 @@ def test_coverage():
             q.monitor(prompt, timeout=timeout, start=start)
             if expected not in q.lines(start):
                 q.error(expected)
+            print(f"{command}: PASS")
 
         q.save_output()
         print("ALL WEEK 7 COVERAGE CHECKS PASSED")
