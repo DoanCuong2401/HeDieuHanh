@@ -34,8 +34,10 @@ main(void)
 
   if (tracker.total_seen == 7)
     printf("COVERAGE TRACKER: PASS\n");
-  else
+  else {
     printf("COVERAGE TRACKER: FAIL\n");
+    exit(1);
+  }
 
   exit(0);
 }

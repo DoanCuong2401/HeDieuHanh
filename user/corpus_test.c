@@ -38,8 +38,10 @@ main(void)
       item.type == 0 && corpus_get(&c, 1, &item) == 0 && item.seed == 300 &&
       item.type == 2)
     printf("CORPUS TEST: PASS\n");
-  else
+  else {
     printf("CORPUS TEST: FAIL\n");
+    exit(1);
+  }
 
   exit(0);
 }
