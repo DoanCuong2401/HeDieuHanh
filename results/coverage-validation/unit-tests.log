@@ -1,0 +1,14 @@
+test_decreasing_coverage (test_coverage_tools.CoverageValidatorTests) ... ok
+test_empty_csv (test_coverage_tools.CoverageValidatorTests) ... ok
+test_invalid_cumulative (test_coverage_tools.CoverageValidatorTests) ... ok
+test_invalid_initial_snapshot (test_coverage_tools.CoverageValidatorTests) ... ok
+test_invalid_sequence (test_coverage_tools.CoverageValidatorTests) ... ok
+test_negative_counter (test_coverage_tools.CoverageValidatorTests) ... ok
+test_new_exceeds_recorded (test_coverage_tools.CoverageValidatorTests) ... ok
+test_repeated_coverage (test_coverage_tools.CoverageValidatorTests) ... ok
+test_valid_baseline (test_coverage_tools.CoverageValidatorTests) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+OK

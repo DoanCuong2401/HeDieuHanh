@@ -117,3 +117,44 @@ Source baseline: 8951e07
 - Independent bug discoveries remain unverified.
 - Minimal reproducers and discovered-bug replay remain unverified.
 - Aggregate memory accounting is not complete leak attribution.
+
+## Memory enhancement and coverage validation
+
+Source baseline: e4df3fc
+
+### Memory enhancement - PR #30
+
+| Component | Result |
+|---|---|
+| Memory consistency CPU1 | 8/8 PASS |
+| Memory consistency CPU4 | 8/8 PASS |
+| Page-table recovery CPU1 | 100/100 PASS |
+| Page-table recovery CPU4 | 100/100 PASS |
+| Process memory CPU1 | 4/4 workers PASS |
+| Process memory CPU4 | 4/4 workers PASS |
+| Process accounting CPU4 | 5/5 PASS |
+| Memory enhancement evidence | 7/7 PASS |
+| Default build and boot | PASS |
+
+Evidence: results/memory-enhancement-summary.csv
+
+### Coverage validation
+
+| Component | Result |
+|---|---|
+| Coverage validator unit tests | 9/9 PASS |
+| All Python unit tests | 24/24 PASS |
+| Existing coverage CSV validation | 4/4 PASS |
+
+Evidence:
+
+- results/coverage-validation/unit-tests.log
+- results/coverage-validation/all-unit-tests.log
+- results/coverage-validation/csv-validation.log
+
+### Remaining limitations
+
+- Coverage CSV validation does not establish full-session coverage.
+- Concurrent allocator execution is not directly verified.
+- Per-process memory leak attribution remains incomplete.
+- Mandatory acceptance statuses remain unchanged.
