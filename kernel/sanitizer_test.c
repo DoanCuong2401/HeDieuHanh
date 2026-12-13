@@ -243,15 +243,13 @@ sanitizer_mem_accounting_test(void)
   san_get_mem_stats(&before);
   free_before = san_freepage_count();
 
-  if (before.total_pages !=
-      before.free_pages + before.allocated_pages)
+  if (before.total_pages != before.free_pages + before.allocated_pages)
     ok = 0;
 
   if (before.free_pages != (uint64)free_before)
     ok = 0;
 
-  printk("[MEM-ACCOUNTING] Snapshot A: %s\n",
-         ok ? "PASS" : "FAIL");
+  printk("[MEM-ACCOUNTING] Snapshot A: %s\n", ok ? "PASS" : "FAIL");
 
   if (!ok)
     return;
@@ -280,8 +278,7 @@ sanitizer_mem_accounting_test(void)
   if (during.free_pages + 3 != before.free_pages)
     ok = 0;
 
-  if (during.allocated_pages !=
-      before.allocated_pages + 3)
+  if (during.allocated_pages != before.allocated_pages + 3)
     ok = 0;
 
   if (during.alloc_count != before.alloc_count + 3)
@@ -296,8 +293,7 @@ sanitizer_mem_accounting_test(void)
   if (during.peak_allocated < during.allocated_pages)
     ok = 0;
 
-  printk("[MEM-ACCOUNTING] Allocate 3 pages: %s\n",
-         ok ? "PASS" : "FAIL");
+  printk("[MEM-ACCOUNTING] Allocate 3 pages: %s\n", ok ? "PASS" : "FAIL");
 
   // Release all three pages.
   for (i = 0; i < 3; i++)
@@ -327,16 +323,13 @@ sanitizer_mem_accounting_test(void)
   if (after.peak_allocated < during.allocated_pages)
     ok = 0;
 
-  if (after.total_pages !=
-      after.free_pages + after.allocated_pages)
+  if (after.total_pages != after.free_pages + after.allocated_pages)
     ok = 0;
 
-  printk("[MEM-ACCOUNTING] Release 3 pages: %s\n",
-         ok ? "PASS" : "FAIL");
+  printk("[MEM-ACCOUNTING] Release 3 pages: %s\n", ok ? "PASS" : "FAIL");
 
   printk("[MEM-ACCOUNTING] total=%d free=%d allocated=%d\n",
-         (int)after.total_pages,
-         (int)after.free_pages,
+         (int)after.total_pages, (int)after.free_pages,
          (int)after.allocated_pages);
 
   printk("[MEM-ACCOUNTING] alloc_count=%d free_count=%d peak=%d\n",
@@ -344,6 +337,5 @@ sanitizer_mem_accounting_test(void)
          (int)after.free_count,
          (int)after.peak_allocated);
 
-  printk("[MEM-ACCOUNTING] RESULT: %s\n",
-         ok ? "PASS" : "FAIL");
+  printk("[MEM-ACCOUNTING] RESULT: %s\n", ok ? "PASS" : "FAIL");
 }

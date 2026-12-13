@@ -30,7 +30,6 @@ main()
     sanitizer_mem_accounting_test();
 #endif
 
-
 // Week 3 tests
 // sanitizer_selftest();
 // sanitizer_integration_test();
