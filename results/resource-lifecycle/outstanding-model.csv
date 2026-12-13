@@ -1,0 +1,4 @@
+total_pages,free_pages,allocated_pages,alloc_count,free_count,peak_allocated
+1000,1000,0,0,0,0
+1000,990,10,10,0,10
+1000,999,1,10,9,10

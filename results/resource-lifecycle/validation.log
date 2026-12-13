@@ -1,0 +1,13 @@
+Allocated before: 0
+Allocated after: 0
+Free before: 1000
+Free after: 1000
+Outstanding page delta: 0
+MEMORY RECOVERY: PASS
+Allocated before: 0
+Allocated after: 1
+Free before: 1000
+Free after: 999
+Outstanding page delta: 1
+MEMORY RECOVERY: FAIL
+RESOURCE MODEL VALIDATION: PASS
