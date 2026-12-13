@@ -1,0 +1,19 @@
+===== SOURCE COMMIT =====
+70c53e31a48c5667e766e83d59714bf409282ca0
+===== BRANCH =====
+integration/final-functional
+===== HOST KERNEL =====
+Linux 6.6.156
+===== QEMU VERSION =====
+QEMU emulator version 8.2.10
+Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
+===== COMPILER =====
+riscv64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+===== TEST CONFIGURATION =====
+CPUS=1
+SAN_W6_TEST=0
+SAN_W7_TEST=0
