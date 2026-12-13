@@ -38,3 +38,24 @@
 - Distinguish sanitizer self-tests from fuzzer discoveries.
 - Distinguish corpus replay from bug replay.
 - Do not fabricate coverage growth data.
+
+## Functional integration update
+
+- Integration commit: c42f9ee
+- Pull Request: #21
+- Memory Accounting: IMPLEMENTED
+- Memory statistics API: IMPLEMENTED
+- Controlled boot-time allocation test: VERIFIED
+- Coverage CPU1: PASS
+- Coverage CPU4: PASS
+- Usertests CPU1: PASS
+- Baseline coverage growth graph: VERIFIED
+
+### Remaining limitations
+
+- Full-session coverage growth is not yet verified.
+- Aggregate memory accounting is not a complete leak detector.
+- Boot-time tests do not verify concurrent allocation accounting.
+- Corpus replay is not equivalent to discovered-bug replay.
+- Sanitizer self-tests are not independent fuzzer discoveries.
+- Remaining mandatory requirements require separate evidence.

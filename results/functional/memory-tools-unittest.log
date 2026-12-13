@@ -1,0 +1,13 @@
+test_empty_statistics (__main__.MemoryToolsTests) ... ok
+test_insufficient_snapshots (__main__.MemoryToolsTests) ... ok
+test_invalid_counters (__main__.MemoryToolsTests) ... ok
+test_invalid_peak (__main__.MemoryToolsTests) ... ok
+test_invalid_total (__main__.MemoryToolsTests) ... ok
+test_outstanding_allocation (__main__.MemoryToolsTests) ... ok
+test_successful_recovery (__main__.MemoryToolsTests) ... ok
+test_valid_statistics (__main__.MemoryToolsTests) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.204s
+
+OK
