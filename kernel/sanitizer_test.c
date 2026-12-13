@@ -333,8 +333,7 @@ sanitizer_mem_accounting_test(void)
          (int)after.allocated_pages);
 
   printk("[MEM-ACCOUNTING] alloc_count=%d free_count=%d peak=%d\n",
-         (int)after.alloc_count,
-         (int)after.free_count,
+         (int)after.alloc_count, (int)after.free_count,
          (int)after.peak_allocated);
 
   printk("[MEM-ACCOUNTING] RESULT: %s\n", ok ? "PASS" : "FAIL");
