@@ -295,3 +295,28 @@ CPUS=4 ./test-xv6.py crash
 - GitHub Actions main: Workflow #45 – PASS
 - GitHub Actions stable tag: Workflow #46 – PASS
 - Main executable: `fuzzer_week7`
+
+## 12. Memory Accounting
+
+The allocator maintains six statistics:
+
+- total_pages
+- free_pages
+- allocated_pages
+- alloc_count
+- free_count
+- peak_allocated
+
+### Run integration test
+
+    make clean
+    make SAN_MEM_TEST=1 CPUS=1 qemu QEMU_EXTRA=-snapshot
+
+Expected result:
+
+    [MEM-ACCOUNTING] RESULT: PASS
+
+Memory accounting provides aggregate statistics,
+not complete memory leak attribution.
+
+See docs/memory-accounting.md for details.
