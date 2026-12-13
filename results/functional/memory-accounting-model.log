@@ -1,0 +1,8 @@
+INITIAL: total=100, free=100, allocated=0, alloc_count=0, free_count=0, peak=0 | PASS
+ALLOC-1: total=100, free=99, allocated=1, alloc_count=1, free_count=0, peak=1 | PASS
+ALLOC-2: total=100, free=98, allocated=2, alloc_count=2, free_count=0, peak=2 | PASS
+ALLOC-3: total=100, free=97, allocated=3, alloc_count=3, free_count=0, peak=3 | PASS
+FREE-1: total=100, free=98, allocated=2, alloc_count=3, free_count=1, peak=3 | PASS
+FREE-2: total=100, free=99, allocated=1, alloc_count=3, free_count=2, peak=3 | PASS
+FREE-3: total=100, free=100, allocated=0, alloc_count=3, free_count=3, peak=3 | PASS
+MEMORY ACCOUNTING MODEL: PASS
