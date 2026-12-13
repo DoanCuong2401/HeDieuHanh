@@ -176,6 +176,7 @@ UPROGS=\
 	$U/_covreadtest\
 	$U/_covapitest\
 	$U/_covexectest\
+	$U/_perfbench \
 	$U/_covdemo\
 
 fs.img: mkfs/mkfs README $(UPROGS)
