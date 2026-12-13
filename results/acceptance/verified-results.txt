@@ -1,0 +1,29 @@
+===== SOURCE VERSION =====
+53351509bae664fdc6881242c516e00340e7c509
+===== BRANCH =====
+main
+===== COVERAGE COMPARISON =====
+source,testcases,recorded,cumulative_unique
+baseline.csv,3,16,5
+mem-accounting-cpu1.csv,3,16,5
+mem-accounting-cpu4.csv,3,16,5
+===== COVERAGE VALIDATION =====
+FILE: results/coverage/baseline.csv
+TESTCASES: 3
+TOTAL RECORDS: 16
+FINAL UNIQUE: 5
+RESULT: PASS
+FILE: results/coverage/mem-accounting-cpu1.csv
+TESTCASES: 3
+TOTAL RECORDS: 16
+FINAL UNIQUE: 5
+RESULT: PASS
+FILE: results/coverage/mem-accounting-cpu4.csv
+TESTCASES: 3
+TOTAL RECORDS: 16
+FINAL UNIQUE: 5
+RESULT: PASS
+===== MEMORY RECOVERY CPU1 =====
+[MEM-RECOVERY] RESULT: PASS
+===== MEMORY RECOVERY CPU4 =====
+[MEM-RECOVERY] RESULT: PASS
