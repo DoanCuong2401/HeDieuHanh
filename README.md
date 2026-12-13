@@ -289,7 +289,9 @@ CPUS=4 ./test-xv6.py crash
 ## 11. Thông tin phiên bản tích hợp
 
 - Branch: `main`
-- Merge commit: `12eba6a`
-- Pull Request: #18
-- GitHub Actions: Workflow #35 – PASS
+- Stable merge commit: `7e4a164`
+- Pull Request: #19
+- Stable tag: `v0.9-stable-integration`
+- GitHub Actions main: Workflow #45 – PASS
+- GitHub Actions stable tag: Workflow #46 – PASS
 - Main executable: `fuzzer_week7`
