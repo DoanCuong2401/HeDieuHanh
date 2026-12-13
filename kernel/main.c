@@ -28,6 +28,8 @@ main()
 
 #ifdef SAN_MEM_TEST
     san_mem_consistency_test();
+    san_mem_compare_test();
+    san_mem_live_compare_test();
     sanitizer_mem_accounting_test();
 #endif
 

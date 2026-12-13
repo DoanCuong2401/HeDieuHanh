@@ -21,7 +21,20 @@ struct san_mem_stats {
 
 void san_get_mem_stats(struct san_mem_stats *out);
 void san_mem_consistency_test(void);
+void san_mem_compare_test(void);
+void san_mem_live_compare_test(void);
 void san_pagetable_lifecycle_test(void);
 int san_mem_stats_consistent(const struct san_mem_stats *s);
+
+enum san_mem_compare_result {
+  SAN_MEM_BALANCED = 0,
+  SAN_MEM_OUTSTANDING = 1,
+  SAN_MEM_BASELINE_CHANGED = 2,
+  SAN_MEM_INVALID = -1,
+};
+
+int san_mem_compare(const struct san_mem_stats *before,
+                    const struct san_mem_stats *after);
+
 void sanitizer_week4_selftest(void);
 #endif
