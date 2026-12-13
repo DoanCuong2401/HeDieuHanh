@@ -56,3 +56,23 @@ tracking or complete memory leak attribution.
 
 The boot-time integration test does not establish
 concurrent allocation correctness across multiple CPUs.
+
+## Repeated Memory Recovery Test
+
+- Allocation and release cycles: 100
+- CPU1: PASS
+- CPU4: PASS
+- Free-page recovery: PASS
+- Allocation counter consistency: PASS
+- Release counter consistency: PASS
+
+Evidence:
+
+- results/functional/memory-recovery-cpu1.log
+- results/functional/memory-recovery-cpu4.log
+
+This test verifies repeated sequential resource recovery
+during kernel initialization.
+
+It does not establish concurrent allocator correctness
+or complete memory leak attribution.

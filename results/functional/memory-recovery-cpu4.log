@@ -1,0 +1,16 @@
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 4 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -snapshot
+
+xv6 kernel is booting
+
+[MEM-ACCOUNTING] Snapshot A: PASS
+[MEM-ACCOUNTING] Allocate 3 pages: PASS
+[MEM-ACCOUNTING] Release 3 pages: PASS
+[MEM-ACCOUNTING] total=32733 free=32733 allocated=0
+[MEM-ACCOUNTING] alloc_count=3 free_count=3 peak=3
+[MEM-RECOVERY] RESULT: PASS
+[MEM-ACCOUNTING] RESULT: PASS
+hart 1 starting
+hart 3 starting
+hart 2 starting
+init: starting sh
+$ QEMU: Terminated

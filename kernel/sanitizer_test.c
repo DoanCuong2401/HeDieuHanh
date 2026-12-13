@@ -336,5 +336,38 @@ sanitizer_mem_accounting_test(void)
          (int)after.alloc_count, (int)after.free_count,
          (int)after.peak_allocated);
 
+
+  // Verify resource recovery across repeated allocation cycles.
+  struct san_mem_stats cycle_before;
+  struct san_mem_stats cycle_after;
+  int recovery_ok = 1;
+
+  san_get_mem_stats(&cycle_before);
+
+  for (int round = 0; round < 100; round++) {
+    char *page = (char *)kalloc();
+
+    if (page == 0) {
+      recovery_ok = 0;
+      break;
+    }
+
+    kfree(page);
+
+    san_get_mem_stats(&cycle_after);
+
+    if (cycle_after.free_pages != cycle_before.free_pages ||
+        cycle_after.allocated_pages != cycle_before.allocated_pages ||
+        cycle_after.alloc_count != cycle_before.alloc_count + round + 1 ||
+        cycle_after.free_count != cycle_before.free_count + round + 1) {
+      recovery_ok = 0;
+      break;
+    }
+  }
+
+  printk("[MEM-RECOVERY] RESULT: %s\n", recovery_ok ? "PASS" : "FAIL");
+  if (!recovery_ok)
+    ok = 0;
+
   printk("[MEM-ACCOUNTING] RESULT: %s\n", ok ? "PASS" : "FAIL");
 }
