@@ -1,0 +1,11 @@
+test,result,evidence
+Coverage CPU1,PASS,results/final-system-regression/coverage-cpu1.log
+Coverage CPU4,PASS,results/final-system-regression/coverage-cpu4.log
+Python unit tests,PASS,results/final-system-regression/python-tests.log
+Memory consistency,PASS,results/final-system-regression/memory-cpu4.log
+Memory accounting,PASS,results/final-system-regression/memory-cpu4.log
+Memory recovery,PASS,results/final-system-regression/memory-cpu4.log
+Page-table lifecycle,PASS,results/final-system-regression/memory-cpu4.log
+Process memory,PASS,results/final-system-regression/memory-cpu4.log
+Process accounting,PASS,results/final-system-regression/memory-cpu4.log
+File integrity,PASS,results/final-system-regression/memory-cpu4.log
