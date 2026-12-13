@@ -1,0 +1,7 @@
+test,cpus,result,evidence
+Synthetic comparison,1,PASS,results/memory-leak-validation/compare-cpu1.log
+Outstanding detection,1,PASS,results/memory-leak-validation/live-cpu1.log
+Resource recovery,1,PASS,results/memory-leak-validation/live-cpu1.log
+Synthetic comparison,4,PASS,results/memory-leak-validation/compare-cpu4.log
+Outstanding detection,4,PASS,results/memory-leak-validation/live-cpu4.log
+Resource recovery,4,PASS,results/memory-leak-validation/live-cpu4.log

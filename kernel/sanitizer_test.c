@@ -484,3 +484,129 @@ san_pagetable_lifecycle_test(void)
   printk("[MEM-LIFECYCLE] CYCLES: %d/100\n", passed);
   printk("[MEM-LIFECYCLE] RESULT: %s\n", passed == 100 ? "PASS" : "FAIL");
 }
+
+// Validate memory snapshot comparison using synthetic data.
+void
+san_mem_compare_test(void)
+{
+  struct san_mem_stats before = {
+    .total_pages = 100,
+    .free_pages = 90,
+    .allocated_pages = 10,
+    .alloc_count = 20,
+    .free_count = 10,
+    .peak_allocated = 15,
+  };
+
+  struct san_mem_stats after;
+  int passed = 0;
+  int ok;
+
+  after = before;
+  ok = san_mem_compare(&before, &after) == SAN_MEM_BALANCED;
+  passed += ok;
+  printk("[MEM-COMPARE] ML01: %s\n", ok ? "PASS" : "FAIL");
+
+  after = before;
+  after.alloc_count += 5;
+  after.free_count += 5;
+  ok = san_mem_compare(&before, &after) == SAN_MEM_BALANCED;
+  passed += ok;
+  printk("[MEM-COMPARE] ML02: %s\n", ok ? "PASS" : "FAIL");
+
+  after = before;
+  after.free_pages -= 3;
+  after.allocated_pages += 3;
+  after.alloc_count += 3;
+  ok = san_mem_compare(&before, &after) == SAN_MEM_OUTSTANDING;
+  passed += ok;
+  printk("[MEM-COMPARE] ML03: %s\n", ok ? "PASS" : "FAIL");
+
+  after = before;
+  after.free_pages += 2;
+  after.allocated_pages -= 2;
+  after.free_count += 2;
+  ok = san_mem_compare(&before, &after) == SAN_MEM_BASELINE_CHANGED;
+  passed += ok;
+  printk("[MEM-COMPARE] ML04: %s\n", ok ? "PASS" : "FAIL");
+
+  after = before;
+  after.free_pages = 101;
+  ok = san_mem_compare(&before, &after) == SAN_MEM_INVALID;
+  passed += ok;
+  printk("[MEM-COMPARE] ML05: %s\n", ok ? "PASS" : "FAIL");
+
+  after = before;
+  after.alloc_count--;
+  after.free_count--;
+  ok = san_mem_compare(&before, &after) == SAN_MEM_INVALID;
+  passed += ok;
+  printk("[MEM-COMPARE] ML06: %s\n", ok ? "PASS" : "FAIL");
+
+  after = before;
+  after.total_pages++;
+  after.free_pages++;
+  ok = san_mem_compare(&before, &after) == SAN_MEM_INVALID;
+  passed += ok;
+  printk("[MEM-COMPARE] ML07: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = san_mem_compare(0, &before) == SAN_MEM_INVALID &&
+       san_mem_compare(&before, 0) == SAN_MEM_INVALID;
+  passed += ok;
+  printk("[MEM-COMPARE] ML08: %s\n", ok ? "PASS" : "FAIL");
+
+  printk("[MEM-COMPARE] TOTAL: %d/8\n", passed);
+  printk("[MEM-COMPARE] RESULT: %s\n", passed == 8 ? "PASS" : "FAIL");
+}
+
+// Compare actual allocator snapshots during a controlled test.
+void
+san_mem_live_compare_test(void)
+{
+  struct san_mem_stats before;
+  struct san_mem_stats during;
+  struct san_mem_stats after;
+
+  void *pages[3] = {0};
+  int allocated = 0;
+  int outstanding;
+  int balanced;
+
+  san_get_mem_stats(&before);
+
+  for (int i = 0; i < 3; i++) {
+    pages[i] = kalloc();
+
+    if (pages[i] == 0)
+      break;
+
+    allocated++;
+  }
+
+  san_get_mem_stats(&during);
+
+  outstanding = allocated == 3 &&
+                san_mem_compare(&before, &during) == SAN_MEM_OUTSTANDING &&
+                during.allocated_pages == before.allocated_pages + 3 &&
+                during.alloc_count == before.alloc_count + 3 &&
+                during.free_count == before.free_count;
+
+  for (int i = 0; i < allocated; i++)
+    kfree(pages[i]);
+
+  san_get_mem_stats(&after);
+
+  balanced = allocated == 3 &&
+             san_mem_compare(&before, &after) == SAN_MEM_BALANCED &&
+             after.alloc_count == before.alloc_count + 3 &&
+             after.free_count == before.free_count + 3;
+
+  printk("[MEM-LIVE] Allocated: %d/3\n", allocated);
+
+  printk("[MEM-LIVE] Outstanding detection: %s\n",
+         outstanding ? "PASS" : "FAIL");
+
+  printk("[MEM-LIVE] Resource recovery: %s\n", balanced ? "PASS" : "FAIL");
+
+  printk("[MEM-LIVE] RESULT: %s\n", outstanding && balanced ? "PASS" : "FAIL");
+}

@@ -177,3 +177,35 @@ san_mem_stats_consistent(const struct san_mem_stats *s)
 
   return 1;
 }
+
+// Compare two consistent memory accounting snapshots.
+int
+san_mem_compare(const struct san_mem_stats *before,
+                const struct san_mem_stats *after)
+{
+  uint64 allocations;
+  uint64 releases;
+
+  if (!san_mem_stats_consistent(before) || !san_mem_stats_consistent(after))
+    return SAN_MEM_INVALID;
+
+  if (before->total_pages != after->total_pages ||
+      after->alloc_count < before->alloc_count ||
+      after->free_count < before->free_count ||
+      after->peak_allocated < before->peak_allocated)
+    return SAN_MEM_INVALID;
+
+  allocations = after->alloc_count - before->alloc_count;
+  releases = after->free_count - before->free_count;
+
+  if (after->allocated_pages > before->allocated_pages)
+    return SAN_MEM_OUTSTANDING;
+
+  if (after->allocated_pages < before->allocated_pages)
+    return SAN_MEM_BASELINE_CHANGED;
+
+  if (allocations != releases || after->free_pages != before->free_pages)
+    return SAN_MEM_INVALID;
+
+  return SAN_MEM_BALANCED;
+}
