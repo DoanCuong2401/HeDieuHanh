@@ -3,7 +3,24 @@ import sys
 from pathlib import Path
 
 # Nhận thư mục chứa kết quả JSON
+if len(sys.argv) != 2:
+    raise SystemExit(
+        "Usage: san_summary.py results_directory"
+    )
+
 results_dir = Path(sys.argv[1])
+
+if not results_dir.is_dir():
+    raise SystemExit(
+        f"ERROR: Directory not found: {results_dir}"
+    )
+
+result_files = sorted(results_dir.glob("*.json"))
+
+if not result_files:
+    raise SystemExit(
+        "ERROR: No JSON result files found"
+    )
 
 total_tests = 0
 tests_with_events = 0
@@ -12,13 +29,30 @@ tests_no_event = 0
 tests_incomplete = 0
 
 # Đọc lần lượt các file JSON
-for file_path in sorted(results_dir.glob("*.json")):
+for file_path in result_files:
 
-    with open(file_path, "r") as f:
-        result = json.load(f)
+    try:
+        with open(file_path, "r") as f:
+            result = json.load(f)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"ERROR: Invalid JSON {file_path}: {exc}")
 
-    testcase_id = result["testcase_id"]
-    event_count = result["event_count"]
+    if not isinstance(result, dict):
+        raise SystemExit(f"ERROR: Invalid result object: {file_path}")
+
+    testcase_id = result.get("testcase_id")
+    event_count = result.get("event_count")
+    events = result.get("events")
+
+    if (
+        not isinstance(testcase_id, str)
+        or not testcase_id
+        or type(event_count) is not int
+        or event_count < 0
+        or not isinstance(events, list)
+        or event_count != len(events)
+    ):
+        raise SystemExit(f"ERROR: Invalid result data: {file_path}")
 
     total_tests += 1
     total_events += event_count

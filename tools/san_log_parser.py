@@ -1,8 +1,19 @@
 import json
 import sys
+from pathlib import Path
 
 # Nhận tên file log từ dòng lệnh
+if len(sys.argv) not in (2, 3):
+    raise SystemExit(
+        "Usage: san_log_parser.py input.log [testcase_id]"
+    )
+
 log_file = sys.argv[1]
+
+if not Path(log_file).is_file():
+    raise SystemExit(
+        f"ERROR: Log file not found: {log_file}"
+    )
 
 testcase_id = sys.argv[2] if len(sys.argv) > 2 else "UNKNOWN"
 
