@@ -1,0 +1,4 @@
+test,result,evidence
+Coverage CPU1,PASS,final-coverage-cpu1.log
+Coverage CPU4,PASS,final-coverage-cpu4.log
+Usertests CPU1,PASS,final-usertests-cpu1.log

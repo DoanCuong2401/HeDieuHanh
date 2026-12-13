@@ -225,3 +225,125 @@ sanitizer_week7_planted_test(void)
       printk("[SAN-T10] FAIL: %d -> %d -> %d\n", before, during, after);
   }
 }
+void
+sanitizer_mem_accounting_test(void)
+{
+  struct san_mem_stats before;
+  struct san_mem_stats during;
+  struct san_mem_stats after;
+
+  char *pages[3];
+  int i;
+  int ok = 1;
+
+  int free_before;
+  int free_during;
+  int free_after;
+
+  san_get_mem_stats(&before);
+  free_before = san_freepage_count();
+
+  if (before.total_pages !=
+      before.free_pages + before.allocated_pages)
+    ok = 0;
+
+  if (before.free_pages != (uint64)free_before)
+    ok = 0;
+
+  printk("[MEM-ACCOUNTING] Snapshot A: %s\n",
+         ok ? "PASS" : "FAIL");
+
+  if (!ok)
+    return;
+
+  // Allocate three real physical pages.
+  for (i = 0; i < 3; i++) {
+    pages[i] = (char *)kalloc();
+
+    if (pages[i] == 0) {
+      for (int j = 0; j < i; j++)
+        kfree(pages[j]);
+
+      printk("[MEM-ACCOUNTING] Allocation: FAIL\n");
+      return;
+    }
+  }
+
+  san_get_mem_stats(&during);
+  free_during = san_freepage_count();
+
+  ok = 1;
+
+  if (during.total_pages != before.total_pages)
+    ok = 0;
+
+  if (during.free_pages + 3 != before.free_pages)
+    ok = 0;
+
+  if (during.allocated_pages !=
+      before.allocated_pages + 3)
+    ok = 0;
+
+  if (during.alloc_count != before.alloc_count + 3)
+    ok = 0;
+
+  if (during.free_count != before.free_count)
+    ok = 0;
+
+  if (during.free_pages != (uint64)free_during)
+    ok = 0;
+
+  if (during.peak_allocated < during.allocated_pages)
+    ok = 0;
+
+  printk("[MEM-ACCOUNTING] Allocate 3 pages: %s\n",
+         ok ? "PASS" : "FAIL");
+
+  // Release all three pages.
+  for (i = 0; i < 3; i++)
+    kfree(pages[i]);
+
+  san_get_mem_stats(&after);
+  free_after = san_freepage_count();
+
+  if (after.total_pages != before.total_pages)
+    ok = 0;
+
+  if (after.free_pages != before.free_pages)
+    ok = 0;
+
+  if (after.allocated_pages != before.allocated_pages)
+    ok = 0;
+
+  if (after.alloc_count != before.alloc_count + 3)
+    ok = 0;
+
+  if (after.free_count != before.free_count + 3)
+    ok = 0;
+
+  if (after.free_pages != (uint64)free_after)
+    ok = 0;
+
+  if (after.peak_allocated < during.allocated_pages)
+    ok = 0;
+
+  if (after.total_pages !=
+      after.free_pages + after.allocated_pages)
+    ok = 0;
+
+  printk("[MEM-ACCOUNTING] Release 3 pages: %s\n",
+         ok ? "PASS" : "FAIL");
+
+  printk("[MEM-ACCOUNTING] total=%d free=%d allocated=%d\n",
+         (int)after.total_pages,
+         (int)after.free_pages,
+         (int)after.allocated_pages);
+
+  printk("[MEM-ACCOUNTING] alloc_count=%d free_count=%d peak=%d\n",
+         (int)after.alloc_count,
+         (int)after.free_count,
+         (int)after.peak_allocated);
+
+  printk("[MEM-ACCOUNTING] RESULT: %s\n",
+         ok ? "PASS" : "FAIL");
+}

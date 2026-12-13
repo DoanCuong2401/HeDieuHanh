@@ -9,6 +9,11 @@ volatile static int started = 0;
 #ifdef SAN_W7_TEST
 extern void sanitizer_week7_planted_test(void);
 #endif
+
+#ifdef SAN_MEM_TEST
+extern void sanitizer_mem_accounting_test(void);
+#endif
+
 // start() jumps here in supervisor mode on all CPUs.
 void
 main()
@@ -20,6 +25,11 @@ main()
     printk("xv6 kernel is booting\n");
     printk("\n");
     kinit(); // physical page allocator
+
+#ifdef SAN_MEM_TEST
+    sanitizer_mem_accounting_test();
+#endif
+
 
 // Week 3 tests
 // sanitizer_selftest();

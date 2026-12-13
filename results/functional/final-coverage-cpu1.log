@@ -1,0 +1,33 @@
+Namespace(testrex='coverage', q=False)
+$ 
+$ 
+covdemo run 1 PASS
+file: read expected=1 each, actual: 1, points: 1 261 4 8, recorded=4 unique=4 overflow=0 [PASS]
+file-repeat: read expected=1 each, actual: 1 1, points: 1 261 4 8 1 261 4 8, recorded=8 unique=4 overflow=0 [PASS]
+pipe: read expected=1 each, actual: 1, points: 1 261 4 6, recorded=4 unique=4 overflow=0 [PASS]
+suite: snapshots=3/3 recorded=16 unique=5 overflow=0 [PASS]
+$ 
+covdemo run 2 PASS
+file: read expected=1 each, actual: 1, points: 1 261 4 8, recorded=4 unique=4 overflow=0 [PASS]
+file-repeat: read expected=1 each, actual: 1 1, points: 1 261 4 8 1 261 4 8, recorded=8 unique=4 overflow=0 [PASS]
+pipe: read expected=1 each, actual: 1, points: 1 261 4 6, recorded=4 unique=4 overflow=0 [PASS]
+suite: snapshots=3/3 recorded=16 unique=5 overflow=0 [PASS]
+$ 
+coverage_test: PASS
+$ 
+covchildtest: PASS
+$ 
+covreadtest: PASS
+$ 
+covapitest: PASS
+$ 
+covexectest: PASS
+$ 
+covmock_test: PASS
+$ 
+covtrack_test: PASS
+$ 
+corpus_test: PASS
+$ 
+usertests -q: PASS
+ALL WEEK 7 COVERAGE CHECKS PASSED
