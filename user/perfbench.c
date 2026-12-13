@@ -1,7 +1,7 @@
 #include "kernel/types.h"
 #include "user/user.h"
 
-#define ROUNDS 5
+#define ROUNDS     5
 #define ITERATIONS 1280000000
 
 static volatile uint64 sum;
