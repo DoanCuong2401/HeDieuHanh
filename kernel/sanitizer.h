@@ -9,5 +9,16 @@ void san_report_corruption(void *page, int offset, uint actual)
 void sanitizer_selftest(void);
 void sanitizer_integration_test(void);
 int san_freepage_count(void);
+
+struct san_mem_stats {
+  uint64 total_pages;
+  uint64 free_pages;
+  uint64 allocated_pages;
+  uint64 alloc_count;
+  uint64 free_count;
+  uint64 peak_allocated;
+};
+
+void san_get_mem_stats(struct san_mem_stats *out);
 void sanitizer_week4_selftest(void);
 #endif
