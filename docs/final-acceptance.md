@@ -59,3 +59,33 @@
 - Corpus replay is not equivalent to discovered-bug replay.
 - Sanitizer self-tests are not independent fuzzer discoveries.
 - Remaining mandatory requirements require separate evidence.
+
+## Final verification update
+
+| Component | Status |
+|---|---|
+| Memory Accounting | VERIFIED |
+| Memory Recovery 100 cycles CPU1 | PASS |
+| Memory Recovery 100 cycles CPU4 | PASS |
+| Memory Tools Unit Tests | 8/8 PASS |
+| Coverage CSV Validation | 3/3 PASS |
+| Baseline Coverage Growth | VERIFIED |
+| Full-session Coverage Growth | PARTIAL |
+| Memory Leak Detector | PARTIAL |
+
+### Verified evidence
+
+- results/acceptance/verified-results.txt
+- results/coverage/coverage-comparison.csv
+- results/coverage/validation.log
+- results/functional/memory-recovery-cpu1.log
+- results/functional/memory-recovery-cpu4.log
+- results/functional/memory-tools-unittest.log
+
+### Technical limitations
+
+- Coverage measures manually instrumented kernel points.
+- Baseline coverage does not represent full-session growth.
+- Repeated memory recovery is tested sequentially.
+- Memory accounting does not provide complete leak attribution.
+- Independent bug discoveries require separate evidence.
