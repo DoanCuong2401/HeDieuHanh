@@ -133,6 +133,10 @@ kexec(char *path, char **argv)
   oldpagetable = p->pagetable;
   p->pagetable = pagetable;
   p->sz = sz;
+  p->mem_stats.current_bytes = sz;
+
+  if (sz > p->mem_stats.peak_bytes)
+    p->mem_stats.peak_bytes = sz;
   p->trapframe->epc = elf.entry; // initial program counter = ulib.c:start()
   p->trapframe->sp = sp;         // initial stack pointer
   proc_freepagetable(oldpagetable, oldsz);

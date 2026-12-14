@@ -125,6 +125,7 @@ allocproc(void)
 found:
   // Coverage: initialize before any allocation can fail.
   covprocinit(p);
+  memset(&p->mem_stats, 0, sizeof(p->mem_stats));
 
   p->pid = allocpid();
   p->state = USED;
@@ -160,6 +161,18 @@ static void
 freeproc(struct proc *p)
 {
   // Coverage: release the buffer and clear its state.
+#ifdef SAN_MEM_TEST
+  int mem_ok = p->mem_stats.current_bytes == p->sz &&
+               p->mem_stats.peak_bytes >= p->mem_stats.current_bytes;
+
+  printk("[PROC-VM] pid=%d consistency=%s\n", p->pid, mem_ok ? "PASS" : "FAIL");
+
+  printk("[PROC-VM-STATS] pid=%d current=%lu peak=%lu grow=%lu shrink=%lu\n",
+         p->pid, p->mem_stats.current_bytes, p->mem_stats.peak_bytes,
+         p->mem_stats.grow_count, p->mem_stats.shrink_count);
+
+#endif
+
   covprocfree(p);
 
   if (p->trapframe)
@@ -169,6 +182,7 @@ freeproc(struct proc *p)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
   p->sz = 0;
+  memset(&p->mem_stats, 0, sizeof(p->mem_stats));
   p->pid = 0;
   p->name[0] = 0;
   p->chan = 0;
@@ -265,7 +279,17 @@ growproc(int n)
   } else if (n < 0) {
     sz = uvmdealloc(p->pagetable, sz, sz + n);
   }
+  if (sz > p->sz)
+    p->mem_stats.grow_count++;
+  else if (sz < p->sz)
+    p->mem_stats.shrink_count++;
+
   p->sz = sz;
+  p->mem_stats.current_bytes = sz;
+
+  if (sz > p->mem_stats.peak_bytes)
+    p->mem_stats.peak_bytes = sz;
+
   return 0;
 }
 
@@ -290,6 +314,8 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+  np->mem_stats.current_bytes = np->sz;
+  np->mem_stats.peak_bytes = np->sz;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);

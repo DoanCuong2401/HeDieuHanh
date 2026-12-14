@@ -1,0 +1,7 @@
+PARENT PID=3 grow=1 shrink=0 peak_delta=69632 INFO
+WORKER PID=4 grow=20 shrink=20 peak_delta=65536 PASS
+WORKER PID=5 grow=20 shrink=20 peak_delta=65536 PASS
+WORKER PID=6 grow=20 shrink=20 peak_delta=65536 PASS
+WORKER PID=7 grow=20 shrink=20 peak_delta=65536 PASS
+Workers: 4/4
+RESULT: PASS
