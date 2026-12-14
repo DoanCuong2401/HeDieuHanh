@@ -16,6 +16,7 @@
 #include "file.h"
 #include "fcntl.h"
 #include "coverage.h"
+#include "sanitizer.h"
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -486,6 +487,7 @@ sys_exec(void)
     argv[i] = kalloc();
     if (argv[i] == 0)
       goto bad;
+    san_page_set_category(argv[i], SAN_PAGE_TEMPORARY);
     if (fetchstr(uarg, argv[i], PGSIZE) < 0)
       goto bad;
   }

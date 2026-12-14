@@ -7,6 +7,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "fs.h"
+#include "sanitizer.h"
 
 /*
  * the kernel's page table.
@@ -24,6 +25,7 @@ kvmmake(void)
   pagetable_t kpgtbl;
 
   kpgtbl = (pagetable_t)kalloc();
+  san_page_set_category(kpgtbl, SAN_PAGE_PAGETABLE);
   memset(kpgtbl, 0, PGSIZE);
 
   // uart registers
@@ -101,6 +103,8 @@ walk(pagetable_t pagetable, uint64 va, int alloc)
   if (va >= MAXVA)
     panic("walk");
 
+  int owner = san_page_get_owner(pagetable);
+
   for (int level = 2; level > 0; level--) {
     pte_t *pte = &pagetable[PX(level, va)];
     if (*pte & PTE_V) {
@@ -108,6 +112,9 @@ walk(pagetable_t pagetable, uint64 va, int alloc)
     } else {
       if (!alloc || (pagetable = (pde_t *)kalloc()) == 0)
         return 0;
+      san_page_set_category(pagetable, SAN_PAGE_PAGETABLE);
+      if (owner >= 0)
+        san_page_set_owner(pagetable, owner);
       memset(pagetable, 0, PGSIZE);
       *pte = PA2PTE(pagetable) | PTE_V;
     }
@@ -183,6 +190,7 @@ uvmcreate()
   pagetable = (pagetable_t)kalloc();
   if (pagetable == 0)
     return 0;
+  san_page_set_category(pagetable, SAN_PAGE_PAGETABLE);
   memset(pagetable, 0, PGSIZE);
   return pagetable;
 }
@@ -230,6 +238,12 @@ uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int xperm)
       uvmdealloc(pagetable, a, oldsz);
       return 0;
     }
+    san_page_set_category(mem, SAN_PAGE_USER);
+
+    int owner = san_page_get_owner(pagetable);
+    if (owner >= 0)
+      san_page_set_owner(mem, owner);
+
     memset(mem, 0, PGSIZE);
     if (mappages(pagetable, a, PGSIZE, (uint64)mem, PTE_R | PTE_U | xperm) !=
         0) {
@@ -312,6 +326,12 @@ uvmcopy(pagetable_t old, pagetable_t new, uint64 sz)
     flags = PTE_FLAGS(*pte);
     if ((mem = kalloc()) == 0)
       goto err;
+    san_page_set_category(mem, SAN_PAGE_USER);
+
+    int owner = san_page_get_owner(new);
+    if (owner >= 0)
+      san_page_set_owner(mem, owner);
+
     memmove(mem, (char *)pa, PGSIZE);
     if (mappages(new, i, PGSIZE, (uint64)mem, flags) != 0) {
       kfree(mem);
@@ -469,6 +489,12 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
   mem = (uint64)kalloc();
   if (mem == 0)
     return 0;
+  san_page_set_category((void *)mem, SAN_PAGE_USER);
+
+  int owner = san_page_get_owner(pagetable);
+  if (owner >= 0)
+    san_page_set_owner((void *)mem, owner);
+
   memset((void *)mem, 0, PGSIZE);
   if (mappages(pagetable, va, PGSIZE, mem, PTE_W | PTE_U | PTE_R) != 0) {
     kfree((void *)mem);

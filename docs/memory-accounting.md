@@ -166,3 +166,68 @@ or establish complete memory leak attribution.
 
 The worker validator is specific to an isolated
 memlifecycle test with one parent and four children.
+
+## Physical Page Ownership Tracking
+
+The physical page metadata table records allocation state,
+resource category and explicit process ownership.
+
+### Supported resource categories
+
+- Kernel resources
+- User physical memory
+- Page tables
+- Trapframes
+- Coverage buffers
+- Temporary buffers
+- Unclassified allocations
+
+### Process ownership
+
+Explicit PID ownership is recorded for:
+
+- User physical pages
+- User page-table pages
+- Trapframes
+- Coverage buffers
+
+Page-table ownership is inherited during normal address-space
+allocation. Shared and kernel-owned resources are not assigned
+to an individual process.
+
+Ownership metadata is cleared when a physical page is freed.
+
+### Verified results
+
+| Test | CPU1 | CPU4 |
+|---|---|---|
+| Page inventory | 9/9 PASS | 9/9 PASS |
+| Page classification | 9/9 PASS | 9/9 PASS |
+| Initial ownership cleanup | 8/8 PASS | 8/8 PASS |
+| Full ownership cleanup | 9/9 PASS | 9/9 PASS |
+| Owned pages recovered | 101 | 101 |
+| Remaining owned pages | 0 | 0 |
+| Automatic log validation | PASS | PASS |
+| Default system regression | PASS | PASS |
+
+Across both configurations, 202 owned physical pages were
+accounted for during process cleanup.
+
+### Evidence
+
+See results/physical-page-ownership/summary.csv and the
+associated CPU1 and CPU4 validation logs.
+
+### Limitations
+
+The validation demonstrates resource accounting and cleanup
+for explicitly tracked pages under the tested workloads.
+
+It does not establish complete detection of arbitrary kernel
+memory leaks, shared-resource leaks or untracked allocations.
+
+The log validator is specific to the recorded test workload.
+The metadata table and synchronization operations introduce
+additional memory and runtime overhead.
+
+Memory leak detection remains partial outside the verified scope.

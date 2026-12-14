@@ -6,6 +6,7 @@
 #include "proc.h"
 #include "defs.h"
 #include "coverage.h"
+#include "sanitizer.h"
 
 /* Process table and parent-child relationship lock from proc.c. */
 extern struct proc proc[NPROC];
@@ -72,6 +73,8 @@ covcontrol(int op)
       if (buffer == 0)
         return COV_ERR;
 
+      san_page_set_category(buffer, SAN_PAGE_COVERAGE);
+      san_page_set_owner(buffer, p->pid);
       memset(buffer, 0, PGSIZE);
 
       p->cov_buffer = buffer;
@@ -173,6 +176,8 @@ covread(int pid, uint64 dst, int buf_bytes)
   points = (uint *)kalloc();
   if (points == 0)
     return COV_ERR;
+
+  san_page_set_category(points, SAN_PAGE_TEMPORARY);
 
   if (pid == 0) {
     acquire(&caller->lock);

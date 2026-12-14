@@ -1,0 +1,13 @@
+component,cpu1,cpu4,status
+Physical Page Inventory,9/9,9/9,PASS
+Physical Page Classification,9/9,9/9,PASS
+Trapframe and Coverage Cleanup,8/8,8/8,PASS
+Full Process Ownership Cleanup,9/9,9/9,PASS
+User Pages Recovered,44,44,PASS
+Page Table Pages Recovered,45,45,PASS
+Trapframe Pages Recovered,9,9,PASS
+Coverage Pages Recovered,3,3,PASS
+Total Owned Pages Recovered,101,101,PASS
+Remaining Owned Pages,0,0,PASS
+Ownership Log Validation,PASS,PASS,PASS
+Default System Regression,PASS,PASS,PASS

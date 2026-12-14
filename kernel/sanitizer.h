@@ -23,6 +23,8 @@ void san_get_mem_stats(struct san_mem_stats *out);
 void san_mem_consistency_test(void);
 void san_mem_compare_test(void);
 void san_mem_live_compare_test(void);
+void san_page_inventory_test(void);
+void san_page_category_test(void);
 void san_pagetable_lifecycle_test(void);
 int san_mem_stats_consistent(const struct san_mem_stats *s);
 
@@ -37,4 +39,42 @@ int san_mem_compare(const struct san_mem_stats *before,
                     const struct san_mem_stats *after);
 
 void sanitizer_week4_selftest(void);
+
+struct san_page_inventory {
+  uint64 reserved_pages;
+  uint64 free_pages;
+  uint64 allocated_pages;
+};
+
+int san_get_page_inventory(struct san_page_inventory *out);
+
+enum san_page_category {
+  SAN_PAGE_UNCLASSIFIED = 0,
+  SAN_PAGE_KERNEL,
+  SAN_PAGE_USER,
+  SAN_PAGE_PAGETABLE,
+  SAN_PAGE_TRAPFRAME,
+  SAN_PAGE_COVERAGE,
+  SAN_PAGE_TEMPORARY,
+  SAN_PAGE_CATEGORY_COUNT,
+};
+
+struct san_page_category_stats {
+  uint64 pages[SAN_PAGE_CATEGORY_COUNT];
+};
+
+int san_page_set_category(void *pa, uint category);
+
+int san_get_page_category_stats(struct san_page_category_stats *out);
+
+struct san_page_owner_stats {
+  uint64 total_pages;
+  uint64 pages[SAN_PAGE_CATEGORY_COUNT];
+};
+
+int san_page_set_owner(void *pa, int pid);
+int san_page_get_owner(void *pa);
+
+int san_get_page_owner_stats(int pid, struct san_page_owner_stats *out);
+
 #endif

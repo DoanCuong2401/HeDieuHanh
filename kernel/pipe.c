@@ -7,6 +7,7 @@
 #include "fs.h"
 #include "sleeplock.h"
 #include "file.h"
+#include "sanitizer.h"
 
 #define PIPESIZE 512
 
@@ -30,6 +31,7 @@ pipealloc(struct file **f0, struct file **f1)
     goto bad;
   if ((pi = (struct pipe *)kalloc()) == 0)
     goto bad;
+  san_page_set_category(pi, SAN_PAGE_KERNEL);
   pi->readopen = 1;
   pi->writeopen = 1;
   pi->nwrite = 0;

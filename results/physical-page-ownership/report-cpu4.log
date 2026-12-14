@@ -1,0 +1,142 @@
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 4 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -snapshot
+
+xv6 kernel is booting
+
+[MEM-CONSISTENCY] MC01: PASS
+[MEM-CONSISTENCY] MC02: PASS
+[MEM-CONSISTENCY] MC03: PASS
+[MEM-CONSISTENCY] MC04: PASS
+[MEM-CONSISTENCY] MC05: PASS
+[MEM-CONSISTENCY] MC06: PASS
+[MEM-CONSISTENCY] MC07: PASS
+[MEM-CONSISTENCY] MC08: PASS
+[MEM-CONSISTENCY] TOTAL: 8/8
+[MEM-CONSISTENCY] RESULT: PASS
+[MEM-COMPARE] ML01: PASS
+[MEM-COMPARE] ML02: PASS
+[MEM-COMPARE] ML03: PASS
+[MEM-COMPARE] ML04: PASS
+[MEM-COMPARE] ML05: PASS
+[MEM-COMPARE] ML06: PASS
+[MEM-COMPARE] ML07: PASS
+[MEM-COMPARE] ML08: PASS
+[MEM-COMPARE] TOTAL: 8/8
+[MEM-COMPARE] RESULT: PASS
+[MEM-LIVE] Allocated: 3/3
+[MEM-LIVE] Outstanding detection: PASS
+[MEM-LIVE] Resource recovery: PASS
+[MEM-LIVE] RESULT: PASS
+[PAGE-INVENTORY] PI01: PASS
+[PAGE-INVENTORY] PI02: PASS
+[PAGE-INVENTORY] PI03: PASS
+[PAGE-INVENTORY] PI04: PASS
+[PAGE-INVENTORY] PI05: PASS
+[PAGE-INVENTORY] PI06: PASS
+[PAGE-INVENTORY] PI07: PASS
+[PAGE-INVENTORY] PI08: PASS
+[PAGE-INVENTORY] PI09: PASS
+[PAGE-INVENTORY] Reserved: 101
+[PAGE-INVENTORY] Free: 32667
+[PAGE-INVENTORY] Allocated: 0
+[PAGE-INVENTORY] TOTAL: 9/9
+[PAGE-INVENTORY] RESULT: PASS
+[PAGE-CATEGORY] PC01: PASS
+[PAGE-CATEGORY] PC02: PASS
+[PAGE-CATEGORY] PC03: PASS
+[PAGE-CATEGORY] PC04: PASS
+[PAGE-CATEGORY] PC05: PASS
+[PAGE-CATEGORY] PC06: PASS
+[PAGE-CATEGORY] PC07: PASS
+[PAGE-CATEGORY] PC08: PASS
+[PAGE-CATEGORY] PC09: PASS
+[PAGE-CATEGORY] TOTAL: 9/9
+[PAGE-CATEGORY] RESULT: PASS
+[MEM-ACCOUNTING] Snapshot A: PASS
+[MEM-ACCOUNTING] Allocate 3 pages: PASS
+[MEM-ACCOUNTING] Release 3 pages: PASS
+[MEM-ACCOUNTING] total=32667 free=32667 allocated=0
+[MEM-ACCOUNTING] alloc_count=11 free_count=11 peak=4
+[MEM-RECOVERY] RESULT: PASS
+[MEM-ACCOUNTING] RESULT: PASS
+[MEM-LIFECYCLE] CYCLES: 100/100
+[MEM-LIFECYCLE] RESULT: PASS
+hart 2 starting
+hart 3 starting
+hart 1 starting
+init: starting sh
+$ memlifecycle
+[PROC-VM] pid=4 consistency=PASS
+[PROC-VM-STATS] pid=4 current=16384 peak=81920 grow=20 shrink=20
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=1 kernel=67 user=43 pagetable=132 trapframe=6 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[PROC-VM] pid=5 consistency=PASS
+[PROC-VM-STATS] pid=5 current=16384 peak=81920 grow=20 shrink=20
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=2 kernel=67 user=45 pagetable=127 trapframe=5 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[PROC-VM] pid=6 consistency=PASS
+[PROC-VM-STATS] pid=6 current=16384 peak=81920 grow=20 shrink=20
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=19 pagetable=122 trapframe=4 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[PROC-VM] pid=7 consistency=PASS
+[PROC-VM-STATS] pid=7 current=16384 peak=81920 grow=20 shrink=20
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=13 pagetable=117 trapframe=3 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[PROC-MEM] Workers: 4/4
+[PROC-MEM] Rounds per worker: 20
+[PROC-MEM] RESULT: PASS
+[PROC-VM] pid=3 consistency=PASS
+[PROC-VM-STATS] pid=3 current=16384 peak=86016 grow=1 shrink=0
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=9 pagetable=112 trapframe=2 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+$ covdemo
+[COV-RESOURCE] allocated=1
+file: read expected=1 each, actual: 1, points: 1 261 4 8, recorded=4 unique=4 overflow=0 [PASS]
+file-repeat: read expected=1 each, actual: 1 1, points: 1 261 4 8 1 261 4 8, recorded=8 unique=4 overflow=0 [PASS]
+pipe: read expected=1 each, actual: 1, points: 1 261 4 6, recorded=4 unique=4 overflow=0 [PASS]
+suite: snapshots=3/3 recorded=16 unique=5 overflow=0 [PASS]
+[PROC-VM] pid=8 consistency=PASS
+[PROC-VM-STATS] pid=8 current=32768 peak=86016 grow=1 shrink=0
+[COV-RESOURCE] freed=1
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=9 pagetable=112 trapframe=2 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+$ covchildtest
+[COV-RESOURCE] allocated=2
+PA[COV-RESOURCE] allocated=3
+SS: disable parent coverage
+PASS: parent buffer contains only its fork
+PASS: read zombie child coverage including exit
+PASS: child coverage remains stable before wait
+[PROC-VM] pid=10 consistency=PASS
+[PROC-VM-STATS] pid=10 current=24576 peak=24576 grow=0 shrink=0
+[COV-RESOURCE] freed=2
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+PASS: child starts without inherited buffer and exits successfully
+PASS: reject child read after wait
+PASS: reject negative PID
+ALL COVERAGE CHILD TESTS PASSED
+[PROC-VM] pid=9 consistency=PASS
+[PROC-VM-STATS] pid=9 current=24576 peak=86016 grow=1 shrink=0
+[COV-RESOURCE] freed=3
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=9 pagetable=112 trapframe=2 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+$ fileintegrity
+Written bytes: 24
+Received bytes: 24
+FILE LENGTH: PASS
+FILE CONTENT: PASS
+FILE INTEGRITY TEST: PASS
+[PROC-VM] pid=11 consistency=PASS
+[PROC-VM-STATS] pid=11 current=16384 peak=86016 grow=1 shrink=0
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=9 pagetable=112 trapframe=2 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+$ QEMU: Terminated
