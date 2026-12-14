@@ -158,3 +158,37 @@ Evidence:
 - Concurrent allocator execution is not directly verified.
 - Per-process memory leak attribution remains incomplete.
 - Mandatory acceptance statuses remain unchanged.
+
+## Physical page ownership verification
+
+Integrated through pull request #35.
+Main baseline: f8b7ad5.
+
+| Verification | CPU1 | CPU4 |
+|---|---|---|
+| Physical page inventory | 9/9 PASS | 9/9 PASS |
+| Physical page classification | 9/9 PASS | 9/9 PASS |
+| Initial ownership cleanup | 8/8 PASS | 8/8 PASS |
+| Full ownership cleanup | 9/9 PASS | 9/9 PASS |
+| Owned pages recovered | 101 | 101 |
+| Remaining owned pages | 0 | 0 |
+| Automatic validation | PASS | PASS |
+| Default system regression | PASS | PASS |
+
+The implementation tracks user memory, page tables,
+trapframes and coverage buffers by process ID.
+
+Evidence is available under:
+
+- results/physical-page-ownership/
+- docs/memory-accounting.md
+- tools/check_page_ownership.py
+
+The verified scope covers explicitly tracked physical
+resources under the tested workloads.
+
+This enhancement does not change the acceptance status
+of outstanding mandatory fuzzer requirements.
+
+Memory leak detection remains partial outside the
+verified resource-accounting scope.
