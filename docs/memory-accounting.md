@@ -118,3 +118,51 @@ Snapshot comparison detects aggregate resource differences
 in controlled workloads. It does not establish allocation
 ownership, leak attribution, or correctness under arbitrary
 concurrent workloads.
+
+## Per-process Address-space Accounting
+
+Each process maintains four address-space statistics:
+
+- current_bytes
+- peak_bytes
+- grow_count
+- shrink_count
+
+Statistics are initialized in allocproc(), updated in
+growproc(), initialized for children in kfork(), updated
+after successful exec(), and cleared in freeproc().
+
+Peak size is retained across exec() within the same PID.
+
+### Verified results
+
+- Process consistency CPU1: 8/8 PASS
+- Process consistency CPU4: 8/8 PASS
+- Worker statistics CPU1: 4/4 PASS
+- Worker statistics CPU4: 4/4 PASS
+- Grow operations per worker: 20
+- Shrink operations per worker: 20
+- Peak size delta per worker: 65536 bytes
+- File integrity CPU1 and CPU4: PASS
+- Coverage child tests CPU1 and CPU4: PASS
+
+Evidence:
+
+- results/memory-ownership/summary.csv
+- results/memory-ownership/cpu1.log
+- results/memory-ownership/cpu4.log
+- results/memory-ownership/stats-cpu1.log
+- results/memory-ownership/stats-cpu4.log
+- results/memory-ownership/validation-cpu1.log
+- results/memory-ownership/validation-cpu4.log
+
+### Limitations
+
+Address-space size is not equivalent to physical memory
+ownership.
+
+The statistics do not identify leaked physical pages
+or establish complete memory leak attribution.
+
+The worker validator is specific to an isolated
+memlifecycle test with one parent and four children.

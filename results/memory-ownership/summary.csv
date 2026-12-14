@@ -1,0 +1,11 @@
+test,cpus,result,evidence
+Process consistency,1,PASS,results/memory-ownership/cpu1.log
+Memory lifecycle,1,PASS,results/memory-ownership/cpu1.log
+File integrity,1,PASS,results/memory-ownership/cpu1.log
+Coverage child tests,1,PASS,results/memory-ownership/cpu1.log
+Worker statistics,1,PASS,results/memory-ownership/validation-cpu1.log
+Process consistency,4,PASS,results/memory-ownership/cpu4.log
+Memory lifecycle,4,PASS,results/memory-ownership/cpu4.log
+File integrity,4,PASS,results/memory-ownership/cpu4.log
+Coverage child tests,4,PASS,results/memory-ownership/cpu4.log
+Worker statistics,4,PASS,results/memory-ownership/validation-cpu4.log

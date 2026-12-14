@@ -1,0 +1,78 @@
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -snapshot
+
+xv6 kernel is booting
+
+[MEM-CONSISTENCY] MC01: PASS
+[MEM-CONSISTENCY] MC02: PASS
+[MEM-CONSISTENCY] MC03: PASS
+[MEM-CONSISTENCY] MC04: PASS
+[MEM-CONSISTENCY] MC05: PASS
+[MEM-CONSISTENCY] MC06: PASS
+[MEM-CONSISTENCY] MC07: PASS
+[MEM-CONSISTENCY] MC08: PASS
+[MEM-CONSISTENCY] TOTAL: 8/8
+[MEM-CONSISTENCY] RESULT: PASS
+[MEM-COMPARE] ML01: PASS
+[MEM-COMPARE] ML02: PASS
+[MEM-COMPARE] ML03: PASS
+[MEM-COMPARE] ML04: PASS
+[MEM-COMPARE] ML05: PASS
+[MEM-COMPARE] ML06: PASS
+[MEM-COMPARE] ML07: PASS
+[MEM-COMPARE] ML08: PASS
+[MEM-COMPARE] TOTAL: 8/8
+[MEM-COMPARE] RESULT: PASS
+[MEM-LIVE] Allocated: 3/3
+[MEM-LIVE] Outstanding detection: PASS
+[MEM-LIVE] Resource recovery: PASS
+[MEM-LIVE] RESULT: PASS
+[MEM-ACCOUNTING] Snapshot A: PASS
+[MEM-ACCOUNTING] Allocate 3 pages: PASS
+[MEM-ACCOUNTING] Release 3 pages: PASS
+[MEM-ACCOUNTING] total=32731 free=32731 allocated=0
+[MEM-ACCOUNTING] alloc_count=6 free_count=6 peak=3
+[MEM-RECOVERY] RESULT: PASS
+[MEM-ACCOUNTING] RESULT: PASS
+[MEM-LIFECYCLE] CYCLES: 100/100
+[MEM-LIFECYCLE] RESULT: PASS
+init: starting sh
+$ memlifecycle
+[PROC-VM] pid=4 consistency=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PROC-VM] pid=5 consistency=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PROC-VM] pid=6 consistency=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PROC-VM] pid=7 consistency=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PROC-MEM] Workers: 4/4
+[PROC-MEM] Rounds per worker: 20
+[PROC-MEM] RESULT: PASS
+[PROC-VM] pid=3 consistency=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+$ fileintegrity
+Written bytes: 24
+Received bytes: 24
+FILE LENGTH: PASS
+FILE CONTENT: PASS
+FILE INTEGRITY TEST: PASS
+[PROC-VM] pid=8 consistency=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+$ covchildtest
+[COV-RESOURCE] allocated=1
+PASS: disable parent coverage
+PASS: parent buffer contains only its fork
+[COV-RESOURCE] allocated=2
+PASS: read zombie child coverage including exit
+PASS: child coverage remains stable before wait
+[PROC-VM] pid=10 consistency=PASS
+[COV-RESOURCE] freed=1
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+PASS: child starts without inherited buffer and exits successfully
+PASS: reject child read after wait
+PASS: reject negative PID
+ALL COVERAGE CHILD TESTS PASSED
+[PROC-VM] pid=9 consistency=PASS
+[COV-RESOURCE] freed=2
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+$ QEMU: Terminated

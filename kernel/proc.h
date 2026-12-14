@@ -78,6 +78,14 @@ struct trapframe {
 
 enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 
+// Per-process address-space accounting.
+struct proc_mem_stats {
+  uint64 current_bytes;
+  uint64 peak_bytes;
+  uint64 grow_count;
+  uint64 shrink_count;
+};
+
 // Per-process state
 struct proc {
   struct spinlock lock;
@@ -93,8 +101,9 @@ struct proc {
   struct proc *parent; // Parent process
 
   // these are private to the process, so p->lock need not be held.
-  uint64 kstack;               // Virtual address of kernel stack
-  uint64 sz;                   // Size of process memory (bytes)
+  uint64 kstack; // Virtual address of kernel stack
+  uint64 sz;     // Size of process memory (bytes)
+  struct proc_mem_stats mem_stats;
   pagetable_t pagetable;       // User page table
   struct trapframe *trapframe; // data page for trampoline.S
   struct context context;      // swtch() here to run process
