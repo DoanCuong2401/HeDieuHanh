@@ -39,6 +39,7 @@ proc_mapstacks(pagetable_t kpgtbl)
     char *pa = kalloc();
     if (pa == 0)
       panic("kalloc");
+    san_page_set_category(pa, SAN_PAGE_KERNEL);
     uint64 va = KSTACK((int)(p - proc));
     kvmmap(kpgtbl, va, (uint64)pa, PGSIZE, PTE_R | PTE_W);
   }
@@ -137,6 +138,9 @@ found:
     return 0;
   }
 
+  san_page_set_category(p->trapframe, SAN_PAGE_TRAPFRAME);
+  san_page_set_owner(p->trapframe, p->pid);
+
   // An empty user page table.
   p->pagetable = proc_pagetable(p);
   if (p->pagetable == 0) {
@@ -173,6 +177,21 @@ freeproc(struct proc *p)
 
 #endif
 
+#ifdef SAN_MEM_TEST
+  int owner_pid = p->pid;
+  struct san_page_owner_stats owner_before;
+  struct san_page_owner_stats owner_after;
+
+  int owner_before_ok = san_get_page_owner_stats(owner_pid, &owner_before);
+
+  printk(
+    "[OWNER-BEFORE] pid=%d total=%lu user=%lu pagetable=%lu trapframe=%lu coverage=%lu valid=%s\n",
+    owner_pid, owner_before.total_pages, owner_before.pages[SAN_PAGE_USER],
+    owner_before.pages[SAN_PAGE_PAGETABLE],
+    owner_before.pages[SAN_PAGE_TRAPFRAME],
+    owner_before.pages[SAN_PAGE_COVERAGE], owner_before_ok ? "PASS" : "FAIL");
+#endif
+
   covprocfree(p);
 
   if (p->trapframe)
@@ -180,6 +199,16 @@ freeproc(struct proc *p)
   p->trapframe = 0;
   if (p->pagetable)
     proc_freepagetable(p->pagetable, p->sz);
+#ifdef SAN_MEM_TEST
+  int owner_after_ok = san_get_page_owner_stats(owner_pid, &owner_after);
+
+  int owner_recovered =
+    owner_before_ok && owner_after_ok && owner_after.total_pages == 0;
+
+  printk("[OWNER-AFTER] pid=%d total=%lu result=%s\n", owner_pid,
+         owner_after.total_pages, owner_recovered ? "PASS" : "FAIL");
+#endif
+
   p->pagetable = 0;
   p->sz = 0;
   memset(&p->mem_stats, 0, sizeof(p->mem_stats));
@@ -197,6 +226,19 @@ freeproc(struct proc *p)
 
   printk("[PROC-ACCOUNTING] CONSISTENCY: %s\n",
          san_mem_stats_consistent(&snapshot) ? "PASS" : "FAIL");
+
+  struct san_page_category_stats categories;
+  int category_ok = san_get_page_category_stats(&categories);
+
+  printk(
+    "[PAGE-REPORT] unclassified=%lu kernel=%lu user=%lu pagetable=%lu trapframe=%lu coverage=%lu temporary=%lu\n",
+    categories.pages[SAN_PAGE_UNCLASSIFIED], categories.pages[SAN_PAGE_KERNEL],
+    categories.pages[SAN_PAGE_USER], categories.pages[SAN_PAGE_PAGETABLE],
+    categories.pages[SAN_PAGE_TRAPFRAME], categories.pages[SAN_PAGE_COVERAGE],
+    categories.pages[SAN_PAGE_TEMPORARY]);
+
+  printk("[PAGE-REPORT] CONSISTENCY: %s\n", category_ok ? "PASS" : "FAIL");
+
 #endif
 }
 
@@ -211,6 +253,8 @@ proc_pagetable(struct proc *p)
   pagetable = uvmcreate();
   if (pagetable == 0)
     return 0;
+
+  san_page_set_owner(pagetable, p->pid);
 
   // map the trampoline code (for system call return)
   // at the highest user virtual address.

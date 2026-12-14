@@ -20,6 +20,29 @@ struct run {
   struct run *next;
 };
 
+// Physical page accounting metadata.
+#define SAN_PAGE_COUNT ((PHYSTOP - KERNBASE) / PGSIZE)
+
+enum san_page_state {
+  SAN_PAGE_RESERVED = 0,
+  SAN_PAGE_FREE,
+  SAN_PAGE_ALLOCATED,
+};
+
+struct san_page_metadata {
+  uint state;
+  uint category;
+  int owner_pid;
+};
+
+static struct san_page_metadata san_pages[SAN_PAGE_COUNT];
+
+static uint
+san_page_index(void *pa)
+{
+  return ((uint64)pa - KERNBASE) / PGSIZE;
+}
+
 struct {
   struct spinlock lock;
   struct run *freelist;
@@ -68,6 +91,10 @@ kfree(void *pa)
   r->next = kmem.freelist;
   kmem.freelist = r;
 
+  san_pages[san_page_index(pa)].state = SAN_PAGE_FREE;
+  san_pages[san_page_index(pa)].category = 0;
+  san_pages[san_page_index(pa)].owner_pid = 0;
+
   kmem.stats.free_pages++;
 
   if (kmem.initialized) {
@@ -94,6 +121,10 @@ kalloc(void)
 
   if (r) {
     kmem.freelist = r->next;
+
+    san_pages[san_page_index(r)].state = SAN_PAGE_ALLOCATED;
+    san_pages[san_page_index(r)].category = 0;
+    san_pages[san_page_index(r)].owner_pid = 0;
 
     kmem.stats.free_pages--;
     kmem.stats.allocated_pages++;
@@ -208,4 +239,196 @@ san_mem_compare(const struct san_mem_stats *before,
     return SAN_MEM_INVALID;
 
   return SAN_MEM_BALANCED;
+}
+
+// Obtain a consistent inventory of physical page states.
+int
+san_get_page_inventory(struct san_page_inventory *out)
+{
+  int valid = 1;
+
+  if (out == 0)
+    return 0;
+
+  acquire(&kmem.lock);
+
+  out->reserved_pages = 0;
+  out->free_pages = 0;
+  out->allocated_pages = 0;
+
+  for (uint i = 0; i < SAN_PAGE_COUNT; i++) {
+    switch (san_pages[i].state) {
+    case SAN_PAGE_RESERVED:
+      out->reserved_pages++;
+      break;
+    case SAN_PAGE_FREE:
+      out->free_pages++;
+      break;
+    case SAN_PAGE_ALLOCATED:
+      out->allocated_pages++;
+      break;
+    default:
+      valid = 0;
+      break;
+    }
+  }
+
+  if (out->free_pages != kmem.stats.free_pages ||
+      out->allocated_pages != kmem.stats.allocated_pages ||
+      out->free_pages + out->allocated_pages != kmem.stats.total_pages ||
+      out->reserved_pages + out->free_pages + out->allocated_pages !=
+        SAN_PAGE_COUNT)
+    valid = 0;
+
+  release(&kmem.lock);
+
+  return valid;
+}
+
+// Classify a page that is currently allocated.
+int
+san_page_set_category(void *pa, uint category)
+{
+  uint index;
+  int ok = 0;
+
+  if (pa == 0 || (uint64)pa < PGROUNDUP((uint64)end) || (uint64)pa >= PHYSTOP ||
+      (uint64)pa % PGSIZE != 0 || category >= SAN_PAGE_CATEGORY_COUNT)
+    return 0;
+
+  index = san_page_index(pa);
+
+  acquire(&kmem.lock);
+
+  if (san_pages[index].state == SAN_PAGE_ALLOCATED) {
+    san_pages[index].category = category;
+    ok = 1;
+  }
+
+  release(&kmem.lock);
+
+  return ok;
+}
+
+// Count allocated pages by resource category.
+int
+san_get_page_category_stats(struct san_page_category_stats *out)
+{
+  uint64 total = 0;
+  int valid = 1;
+
+  if (out == 0)
+    return 0;
+
+  acquire(&kmem.lock);
+
+  for (uint i = 0; i < SAN_PAGE_CATEGORY_COUNT; i++)
+    out->pages[i] = 0;
+
+  for (uint i = 0; i < SAN_PAGE_COUNT; i++) {
+    if (san_pages[i].state != SAN_PAGE_ALLOCATED)
+      continue;
+
+    uint category = san_pages[i].category;
+
+    if (category >= SAN_PAGE_CATEGORY_COUNT) {
+      valid = 0;
+      continue;
+    }
+
+    out->pages[category]++;
+    total++;
+  }
+
+  if (total != kmem.stats.allocated_pages)
+    valid = 0;
+
+  release(&kmem.lock);
+
+  return valid;
+}
+
+// Associate an allocated page with an explicit owner.
+int
+san_page_set_owner(void *pa, int pid)
+{
+  uint index;
+  int ok = 0;
+
+  if (pa == 0 || (uint64)pa < PGROUNDUP((uint64)end) || (uint64)pa >= PHYSTOP ||
+      (uint64)pa % PGSIZE != 0 || pid < 0)
+    return 0;
+
+  index = san_page_index(pa);
+
+  acquire(&kmem.lock);
+
+  if (san_pages[index].state == SAN_PAGE_ALLOCATED) {
+    san_pages[index].owner_pid = pid;
+    ok = 1;
+  }
+
+  release(&kmem.lock);
+
+  return ok;
+}
+
+// Count allocated pages associated with an explicit owner.
+int
+san_get_page_owner_stats(int pid, struct san_page_owner_stats *out)
+{
+  int valid = 1;
+
+  if (pid < 0 || out == 0)
+    return 0;
+
+  acquire(&kmem.lock);
+
+  out->total_pages = 0;
+
+  for (uint i = 0; i < SAN_PAGE_CATEGORY_COUNT; i++)
+    out->pages[i] = 0;
+
+  for (uint i = 0; i < SAN_PAGE_COUNT; i++) {
+    if (san_pages[i].state != SAN_PAGE_ALLOCATED ||
+        san_pages[i].owner_pid != pid)
+      continue;
+
+    uint category = san_pages[i].category;
+
+    if (category >= SAN_PAGE_CATEGORY_COUNT) {
+      valid = 0;
+      continue;
+    }
+
+    out->total_pages++;
+    out->pages[category]++;
+  }
+
+  release(&kmem.lock);
+
+  return valid;
+}
+
+// Read ownership information for an allocated page.
+int
+san_page_get_owner(void *pa)
+{
+  uint index;
+  int owner = -1;
+
+  if (pa == 0 || (uint64)pa < PGROUNDUP((uint64)end) || (uint64)pa >= PHYSTOP ||
+      (uint64)pa % PGSIZE != 0)
+    return -1;
+
+  index = san_page_index(pa);
+
+  acquire(&kmem.lock);
+
+  if (san_pages[index].state == SAN_PAGE_ALLOCATED)
+    owner = san_pages[index].owner_pid;
+
+  release(&kmem.lock);
+
+  return owner;
 }

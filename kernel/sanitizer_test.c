@@ -610,3 +610,175 @@ san_mem_live_compare_test(void)
 
   printk("[MEM-LIVE] RESULT: %s\n", outstanding && balanced ? "PASS" : "FAIL");
 }
+
+// Validate physical page inventory during normal allocation.
+void
+san_page_inventory_test(void)
+{
+  struct san_page_inventory before = {0};
+  struct san_page_inventory during = {0};
+  struct san_page_inventory after = {0};
+
+  void *pages[4] = {0};
+  int allocated = 0;
+  int passed = 0;
+  int ok;
+
+  ok = san_get_page_inventory(&before);
+  passed += ok;
+  printk("[PAGE-INVENTORY] PI01: %s\n", ok ? "PASS" : "FAIL");
+
+  ok =
+    before.reserved_pages + before.free_pages + before.allocated_pages == 32768;
+
+  passed += ok;
+  printk("[PAGE-INVENTORY] PI02: %s\n", ok ? "PASS" : "FAIL");
+
+  for (int i = 0; i < 4; i++) {
+    pages[i] = kalloc();
+
+    if (pages[i] == 0)
+      break;
+
+    allocated++;
+  }
+
+  ok = allocated == 4;
+  passed += ok;
+
+  printk("[PAGE-INVENTORY] PI03: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = san_get_page_inventory(&during);
+  passed += ok;
+
+  printk("[PAGE-INVENTORY] PI04: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = allocated == 4 && during.allocated_pages == before.allocated_pages + 4;
+
+  passed += ok;
+
+  printk("[PAGE-INVENTORY] PI05: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = allocated == 4 && before.free_pages == during.free_pages + 4;
+
+  passed += ok;
+
+  printk("[PAGE-INVENTORY] PI06: %s\n", ok ? "PASS" : "FAIL");
+
+  for (int i = 0; i < allocated; i++)
+    kfree(pages[i]);
+
+  ok = san_get_page_inventory(&after);
+  passed += ok;
+
+  printk("[PAGE-INVENTORY] PI07: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = after.free_pages == before.free_pages &&
+       after.allocated_pages == before.allocated_pages &&
+       after.reserved_pages == before.reserved_pages;
+
+  passed += ok;
+
+  printk("[PAGE-INVENTORY] PI08: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = san_get_page_inventory(0) == 0;
+  passed += ok;
+
+  printk("[PAGE-INVENTORY] PI09: %s\n", ok ? "PASS" : "FAIL");
+
+  printk("[PAGE-INVENTORY] Reserved: %lu\n", after.reserved_pages);
+
+  printk("[PAGE-INVENTORY] Free: %lu\n", after.free_pages);
+
+  printk("[PAGE-INVENTORY] Allocated: %lu\n", after.allocated_pages);
+
+  printk("[PAGE-INVENTORY] TOTAL: %d/9\n", passed);
+
+  printk("[PAGE-INVENTORY] RESULT: %s\n", passed == 9 ? "PASS" : "FAIL");
+}
+
+// Validate page classification with controlled allocations.
+void
+san_page_category_test(void)
+{
+  struct san_page_category_stats before = {0};
+  struct san_page_category_stats during = {0};
+  struct san_page_category_stats after = {0};
+
+  void *page;
+  int passed = 0;
+  int ok;
+
+  ok = san_get_page_category_stats(&before);
+  passed += ok;
+  printk("[PAGE-CATEGORY] PC01: %s\n", ok ? "PASS" : "FAIL");
+
+  page = kalloc();
+
+  ok = page != 0;
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC02: %s\n", ok ? "PASS" : "FAIL");
+
+  if (page == 0) {
+    printk("[PAGE-CATEGORY] RESULT: FAIL\n");
+    return;
+  }
+
+  ok = san_page_set_category(page, SAN_PAGE_TEMPORARY);
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC03: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = san_get_page_category_stats(&during) &&
+       during.pages[SAN_PAGE_TEMPORARY] == before.pages[SAN_PAGE_TEMPORARY] + 1;
+
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC04: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = san_page_set_category(page, SAN_PAGE_KERNEL) &&
+       san_get_page_category_stats(&during) &&
+       during.pages[SAN_PAGE_KERNEL] == before.pages[SAN_PAGE_KERNEL] + 1 &&
+       during.pages[SAN_PAGE_TEMPORARY] == before.pages[SAN_PAGE_TEMPORARY];
+
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC05: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = san_page_set_category(page, SAN_PAGE_CATEGORY_COUNT) == 0;
+
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC06: %s\n", ok ? "PASS" : "FAIL");
+
+  kfree(page);
+
+  ok = san_get_page_category_stats(&after);
+
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC07: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = 1;
+
+  for (uint i = 0; i < SAN_PAGE_CATEGORY_COUNT; i++) {
+    if (before.pages[i] != after.pages[i])
+      ok = 0;
+  }
+
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC08: %s\n", ok ? "PASS" : "FAIL");
+
+  ok = san_get_page_category_stats(0) == 0 &&
+       san_page_set_category(0, SAN_PAGE_KERNEL) == 0;
+
+  passed += ok;
+
+  printk("[PAGE-CATEGORY] PC09: %s\n", ok ? "PASS" : "FAIL");
+
+  printk("[PAGE-CATEGORY] TOTAL: %d/9\n", passed);
+
+  printk("[PAGE-CATEGORY] RESULT: %s\n", passed == 9 ? "PASS" : "FAIL");
+}

@@ -15,6 +15,7 @@
 #include "fs.h"
 #include "buf.h"
 #include "virtio.h"
+#include "sanitizer.h"
 
 // the address of virtio mmio register r.
 #define R(r) ((volatile uint32 *)(VIRTIO0 + (r)))
@@ -123,6 +124,9 @@ virtio_disk_init(void)
   disk.used = kalloc();
   if (!disk.desc || !disk.avail || !disk.used)
     panic("virtio disk kalloc");
+  san_page_set_category(disk.desc, SAN_PAGE_KERNEL);
+  san_page_set_category(disk.avail, SAN_PAGE_KERNEL);
+  san_page_set_category(disk.used, SAN_PAGE_KERNEL);
   memset(disk.desc, 0, PGSIZE);
   memset(disk.avail, 0, PGSIZE);
   memset(disk.used, 0, PGSIZE);
