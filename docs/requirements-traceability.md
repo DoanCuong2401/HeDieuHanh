@@ -12,7 +12,7 @@ Source baseline: f8b7ad5
 | R04 | Fuzzer and coverage integration | Cuong / Minh | PARTIAL |
 | R05 | Five independent planted bugs | Cuong / Dat | NOT VERIFIED |
 | R06 | Minimal reproducers | Cuong | NOT VERIFIED |
-| R07 | Full-session coverage growth | Minh / Cuong | PARTIAL |
+| R07 | Full-session coverage growth | Minh / Cuong | VERIFIED |
 | R08 | Buggy branch demonstration | Team | NOT VERIFIED |
 | R09 | Replay of a discovered bug | Cuong | NOT VERIFIED |
 

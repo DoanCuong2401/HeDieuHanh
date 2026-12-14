@@ -18,7 +18,7 @@
 | Fuzzer and coverage integration | PARTIAL |
 | Five independently discovered planted bugs | NOT VERIFIED |
 | Minimal reproducers | NOT VERIFIED |
-| Full-session coverage growth | PARTIAL |
+| Full-session coverage growth | VERIFIED |
 | Buggy branch demonstration | NOT VERIFIED |
 | Replay of a discovered bug | NOT VERIFIED |
 
@@ -53,7 +53,7 @@
 
 ### Remaining limitations
 
-- Full-session coverage growth is not yet verified.
+- Full-session coverage growth: VERIFIED on CPU1 and CPU4.
 - Aggregate memory accounting is not a complete leak detector.
 - Boot-time tests do not verify concurrent allocation accounting.
 - Corpus replay is not equivalent to discovered-bug replay.
@@ -70,7 +70,7 @@
 | Memory Tools Unit Tests | 8/8 PASS |
 | Coverage CSV Validation | 3/3 PASS |
 | Baseline Coverage Growth | VERIFIED |
-| Full-session Coverage Growth | PARTIAL |
+| Full-session Coverage Growth | VERIFIED |
 | Memory Leak Detector | PARTIAL |
 
 ### Verified evidence
@@ -113,7 +113,7 @@ Source baseline: 8951e07
 
 - Fixed workload benchmark is not a direct fuzzer benchmark.
 - File integrity regression is an independent functional test.
-- Full-session fuzzer coverage growth remains unverified.
+- Full-session fuzzer coverage growth verified using 100 testcases per configuration.
 - Independent bug discoveries remain unverified.
 - Minimal reproducers and discovered-bug replay remain unverified.
 - Aggregate memory accounting is not complete leak attribution.

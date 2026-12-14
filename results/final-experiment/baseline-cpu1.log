@@ -1,0 +1,1156 @@
+Script started on 2026-12-14 21:36:45+07:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="80" LINES="24"]
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 
+
+xv6 kernel is booting
+
+[MEM-CONSISTENCY] MC01: PASS
+[MEM-CONSISTENCY] MC02: PASS
+[MEM-CONSISTENCY] MC03: PASS
+[MEM-CONSISTENCY] MC04: PASS
+[MEM-CONSISTENCY] MC05: PASS
+[MEM-CONSISTENCY] MC06: PASS
+[MEM-CONSISTENCY] MC07: PASS
+[MEM-CONSISTENCY] MC08: PASS
+[MEM-CONSISTENCY] TOTAL: 8/8
+[MEM-CONSISTENCY] RESULT: PASS
+[MEM-COMPARE] ML01: PASS
+[MEM-COMPARE] ML02: PASS
+[MEM-COMPARE] ML03: PASS
+[MEM-COMPARE] ML04: PASS
+[MEM-COMPARE] ML05: PASS
+[MEM-COMPARE] ML06: PASS
+[MEM-COMPARE] ML07: PASS
+[MEM-COMPARE] ML08: PASS
+[MEM-COMPARE] TOTAL: 8/8
+[MEM-COMPARE] RESULT: PASS
+[MEM-LIVE] Allocated: 3/3
+[MEM-LIVE] Outstanding detection: PASS
+[MEM-LIVE] Resource recovery: PASS
+[MEM-LIVE] RESULT: PASS
+[PAGE-INVENTORY] PI01: PASS
+[PAGE-INVENTORY] PI02: PASS
+[PAGE-INVENTORY] PI03: PASS
+[PAGE-INVENTORY] PI04: PASS
+[PAGE-INVENTORY] PI05: PASS
+[PAGE-INVENTORY] PI06: PASS
+[PAGE-INVENTORY] PI07: PASS
+[PAGE-INVENTORY] PI08: PASS
+[PAGE-INVENTORY] PI09: PASS
+[PAGE-INVENTORY] Reserved: 133
+[PAGE-INVENTORY] Free: 32635
+[PAGE-INVENTORY] Allocated: 0
+[PAGE-INVENTORY] TOTAL: 9/9
+[PAGE-INVENTORY] RESULT: PASS
+[PAGE-CATEGORY] PC01: PASS
+[PAGE-CATEGORY] PC02: PASS
+[PAGE-CATEGORY] PC03: PASS
+[PAGE-CATEGORY] PC04: PASS
+[PAGE-CATEGORY] PC05: PASS
+[PAGE-CATEGORY] PC06: PASS
+[PAGE-CATEGORY] PC07: PASS
+[PAGE-CATEGORY] PC08: PASS
+[PAGE-CATEGORY] PC09: PASS
+[PAGE-CATEGORY] TOTAL: 9/9
+[PAGE-CATEGORY] RESULT: PASS
+[MEM-ACCOUNTING] Snapshot A: PASS
+[MEM-ACCOUNTING] Allocate 3 pages: PASS
+[MEM-ACCOUNTING] Release 3 pages: PASS
+[MEM-ACCOUNTING] total=32635 free=32635 allocated=0
+[MEM-ACCOUNTING] alloc_count=11 free_count=11 peak=4
+[MEM-RECOVERY] RESULT: PASS
+[MEM-ACCOUNTING] RESULT: PASS
+[MEM-LIFECYCLE] CYCLES: 100/100
+[MEM-LIFECYCLE] RESULT: PASS
+init: starting sh
+$ fuzzer_week7 12345 100
+=== XV6 STATEFUL SYSCALL FUZZER WEEK 7 ===
+Seed: 12345
+Testcases: 100
+Coverage source: REAL KERNEL COVERAGE API
+Validation: ENABLED
+
+--- Testcase 1 ---
+[FUZZ-CASE] id=1 phase=FUZZ status=BEGIN
+[COV-RESOURCE] allocated=1
+[FUZZ-CASE] id=1 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 8
+Validation: PASS
+Corpus: testcase saved
+
+--- Testcase 2 ---
+[FUZZ-CASE] id=2 phase=FUZZ status=BEGIN
+[PROC-VM] pid=4 consistency=PASS
+[PROC-VM-STATS] pid=4 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=4 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=4 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=2 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 2
+Validation: PASS
+Corpus: testcase saved
+
+--- Testcase 3 ---
+[FUZZ-CASE] id=3 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=3 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 1
+Validation: PASS
+Corpus: testcase saved
+
+--- Testcase 4 ---
+[FUZZ-CASE] id=4 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=4 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 2
+Validation: PASS
+Corpus: testcase saved
+
+--- Testcase 5 ---
+[FUZZ-CASE] id=5 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=5 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 6 ---
+[FUZZ-CASE] id=6 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=6 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 7 ---
+[FUZZ-CASE] id=7 phase=FUZZ status=BEGIN
+[PROC-VM] pid=5 consistency=PASS
+[PROC-VM-STATS] pid=5 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=5 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=5 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=7 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 8 ---
+[FUZZ-CASE] id=8 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=8 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 9 ---
+[FUZZ-CASE] id=9 phase=FUZZ status=BEGIN
+[PROC-VM] pid=6 consistency=PASS
+[PROC-VM-STATS] pid=6 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=6 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=6 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=9 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 10 ---
+[FUZZ-CASE] id=10 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=10 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 11 ---
+[FUZZ-CASE] id=11 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=11 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 12 ---
+[FUZZ-CASE] id=12 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=12 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 13 ---
+[FUZZ-CASE] id=13 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=13 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 14 ---
+[FUZZ-CASE] id=14 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=14 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 15 ---
+[FUZZ-CASE] id=15 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=15 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 16 ---
+[FUZZ-CASE] id=16 phase=FUZZ status=BEGIN
+[PROC-VM] pid=7 consistency=PASS
+[PROC-VM-STATS] pid=7 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=7 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=7 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=16 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 17 ---
+[FUZZ-CASE] id=17 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=17 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 18 ---
+[FUZZ-CASE] id=18 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=18 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 19 ---
+[FUZZ-CASE] id=19 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=19 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 20 ---
+[FUZZ-CASE] id=20 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=20 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 21 ---
+[FUZZ-CASE] id=21 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=21 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 22 ---
+[FUZZ-CASE] id=22 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=22 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 23 ---
+[FUZZ-CASE] id=23 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=23 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 24 ---
+[FUZZ-CASE] id=24 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=24 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 25 ---
+[FUZZ-CASE] id=25 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=25 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 26 ---
+[FUZZ-CASE] id=26 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=26 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 27 ---
+[FUZZ-CASE] id=27 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=27 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 28 ---
+[FUZZ-CASE] id=28 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=28 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 29 ---
+[FUZZ-CASE] id=29 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=29 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 30 ---
+[FUZZ-CASE] id=30 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=30 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 31 ---
+[FUZZ-CASE] id=31 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=31 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 32 ---
+[FUZZ-CASE] id=32 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=32 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 33 ---
+[FUZZ-CASE] id=33 phase=FUZZ status=BEGIN
+[PROC-VM] pid=8 consistency=PASS
+[PROC-VM-STATS] pid=8 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=8 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=8 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=33 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 34 ---
+[FUZZ-CASE] id=34 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=34 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 35 ---
+[FUZZ-CASE] id=35 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=35 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 36 ---
+[FUZZ-CASE] id=36 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=36 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 37 ---
+[FUZZ-CASE] id=37 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=37 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 38 ---
+[FUZZ-CASE] id=38 phase=FUZZ status=BEGIN
+[PROC-VM] pid=9 consistency=PASS
+[PROC-VM-STATS] pid=9 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=9 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=9 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=38 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 39 ---
+[FUZZ-CASE] id=39 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=39 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 40 ---
+[FUZZ-CASE] id=40 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=40 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 41 ---
+[FUZZ-CASE] id=41 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=41 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 42 ---
+[FUZZ-CASE] id=42 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=42 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 43 ---
+[FUZZ-CASE] id=43 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=43 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 44 ---
+[FUZZ-CASE] id=44 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=44 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 45 ---
+[FUZZ-CASE] id=45 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=45 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 46 ---
+[FUZZ-CASE] id=46 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=46 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 47 ---
+[FUZZ-CASE] id=47 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=47 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 48 ---
+[FUZZ-CASE] id=48 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=48 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 49 ---
+[FUZZ-CASE] id=49 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=49 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 50 ---
+[FUZZ-CASE] id=50 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=50 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 51 ---
+[FUZZ-CASE] id=51 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=51 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 52 ---
+[FUZZ-CASE] id=52 phase=FUZZ status=BEGIN
+[PROC-VM] pid=10 consistency=PASS
+[PROC-VM-STATS] pid=10 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=10 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=10 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=52 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 53 ---
+[FUZZ-CASE] id=53 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=53 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 54 ---
+[FUZZ-CASE] id=54 phase=FUZZ status=BEGIN
+[PROC-VM] pid=11 consistency=PASS
+[PROC-VM-STATS] pid=11 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=11 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=11 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=54 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 55 ---
+[FUZZ-CASE] id=55 phase=FUZZ status=BEGIN
+[PROC-VM] pid=12 consistency=PASS
+[PROC-VM-STATS] pid=12 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=12 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=12 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=55 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 56 ---
+[FUZZ-CASE] id=56 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=56 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 57 ---
+[FUZZ-CASE] id=57 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=57 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 58 ---
+[FUZZ-CASE] id=58 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=58 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 59 ---
+[FUZZ-CASE] id=59 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=59 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 60 ---
+[FUZZ-CASE] id=60 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=60 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 61 ---
+[FUZZ-CASE] id=61 phase=FUZZ status=BEGIN
+[PROC-VM] pid=13 consistency=PASS
+[PROC-VM-STATS] pid=13 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=13 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=13 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=61 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 62 ---
+[FUZZ-CASE] id=62 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=62 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 63 ---
+[FUZZ-CASE] id=63 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=63 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 64 ---
+[FUZZ-CASE] id=64 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=64 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 65 ---
+[FUZZ-CASE] id=65 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=65 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 66 ---
+[FUZZ-CASE] id=66 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=66 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 67 ---
+[FUZZ-CASE] id=67 phase=FUZZ status=BEGIN
+[PROC-VM] pid=14 consistency=PASS
+[PROC-VM-STATS] pid=14 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=14 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=14 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=67 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 68 ---
+[FUZZ-CASE] id=68 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=68 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 69 ---
+[FUZZ-CASE] id=69 phase=FUZZ status=BEGIN
+[PROC-VM] pid=15 consistency=PASS
+[PROC-VM-STATS] pid=15 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=15 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=15 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=69 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 70 ---
+[FUZZ-CASE] id=70 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=70 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 71 ---
+[FUZZ-CASE] id=71 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=71 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 72 ---
+[FUZZ-CASE] id=72 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=72 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 73 ---
+[FUZZ-CASE] id=73 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=73 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 74 ---
+[FUZZ-CASE] id=74 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=74 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 75 ---
+[FUZZ-CASE] id=75 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=75 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 76 ---
+[FUZZ-CASE] id=76 phase=FUZZ status=BEGIN
+[PROC-VM] pid=16 consistency=PASS
+[PROC-VM-STATS] pid=16 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=16 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=16 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=76 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 77 ---
+[FUZZ-CASE] id=77 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=77 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 78 ---
+[FUZZ-CASE] id=78 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=78 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 79 ---
+[FUZZ-CASE] id=79 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=79 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 80 ---
+[FUZZ-CASE] id=80 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=80 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 81 ---
+[FUZZ-CASE] id=81 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=81 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 82 ---
+[FUZZ-CASE] id=82 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=82 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 83 ---
+[FUZZ-CASE] id=83 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=83 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 84 ---
+[FUZZ-CASE] id=84 phase=FUZZ status=BEGIN
+[PROC-VM] pid=17 consistency=PASS
+[PROC-VM-STATS] pid=17 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=17 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=17 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=84 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 85 ---
+[FUZZ-CASE] id=85 phase=FUZZ status=BEGIN
+[PROC-VM] pid=18 consistency=PASS
+[PROC-VM-STATS] pid=18 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=18 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=18 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=85 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 86 ---
+[FUZZ-CASE] id=86 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=86 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 87 ---
+[FUZZ-CASE] id=87 phase=FUZZ status=BEGIN
+[PROC-VM] pid=19 consistency=PASS
+[PROC-VM-STATS] pid=19 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=19 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=19 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=87 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 88 ---
+[FUZZ-CASE] id=88 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=88 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 89 ---
+[FUZZ-CASE] id=89 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=89 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 90 ---
+[FUZZ-CASE] id=90 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=90 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 91 ---
+[FUZZ-CASE] id=91 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=91 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 92 ---
+[FUZZ-CASE] id=92 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=92 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 93 ---
+[FUZZ-CASE] id=93 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=93 phase=FUZZ status=END
+Testcase type: 1
+Kernel coverage points: 5
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 94 ---
+[FUZZ-CASE] id=94 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=94 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 95 ---
+[FUZZ-CASE] id=95 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=95 phase=FUZZ status=END
+Testcase type: 0
+Kernel coverage points: 16
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 96 ---
+[FUZZ-CASE] id=96 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=96 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 97 ---
+[FUZZ-CASE] id=97 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=97 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 98 ---
+[FUZZ-CASE] id=98 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=98 phase=FUZZ status=END
+Testcase type: 2
+Kernel coverage points: 12
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 99 ---
+[FUZZ-CASE] id=99 phase=FUZZ status=BEGIN
+[PROC-VM] pid=20 consistency=PASS
+[PROC-VM-STATS] pid=20 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=20 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=20 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=99 phase=FUZZ status=END
+Testcase type: 3
+Kernel coverage points: 4
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+--- Testcase 100 ---
+[FUZZ-CASE] id=100 phase=FUZZ status=BEGIN
+[FUZZ-CASE] id=100 phase=FUZZ status=END
+Testcase type: 4
+Kernel coverage points: 10
+New coverage points: 0
+Validation: PASS
+Corpus: testcase skipped (no new coverage or duplicate)
+
+=== CORPUS REPLAY ===
+
+Replay 1: original TC 1, seed=12345
+[FUZZ-CASE] id=1 phase=REPLAY status=BEGIN
+[FUZZ-CASE] id=1 phase=REPLAY status=END
+  Type: 0 (expected 0)
+  Validation: PASS (expected PASS)
+  Coverage signature: MATCH
+  Replay: PASS
+
+Replay 2: original TC 2, seed=108324189
+[FUZZ-CASE] id=2 phase=REPLAY status=BEGIN
+[PROC-VM] pid=21 consistency=PASS
+[PROC-VM-STATS] pid=21 current=24576 peak=24576 grow=0 shrink=0
+[OWNER-BEFORE] pid=21 total=12 user=6 pagetable=5 trapframe=1 coverage=0 valid=PASS
+[OWNER-AFTER] pid=21 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=15 pagetable=117 trapframe=3 coverage=1 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+[FUZZ-CASE] id=2 phase=REPLAY status=END
+  Type: 3 (expected 3)
+  Validation: PASS (expected PASS)
+  Coverage signature: MATCH
+  Replay: PASS
+
+Replay 3: original TC 3, seed=-1052897678
+[FUZZ-CASE] id=3 phase=REPLAY status=BEGIN
+[FUZZ-CASE] id=3 phase=REPLAY status=END
+  Type: 1 (expected 1)
+  Validation: PASS (expected PASS)
+  Coverage signature: MATCH
+  Replay: PASS
+
+Replay 4: original TC 4, seed=-854867838
+[FUZZ-CASE] id=4 phase=REPLAY status=BEGIN
+[FUZZ-CASE] id=4 phase=REPLAY status=END
+  Type: 2 (expected 2)
+  Validation: PASS (expected PASS)
+  Coverage signature: MATCH
+  Replay: PASS
+
+Corpus replay result: PASS
+
+=== WEEK 7 VALIDATION SUMMARY ===
+Testcases requested: 100
+Testcases validated: 100
+Accounting consistency: PASS
+Validation PASS: 100
+Validation FAIL: 0
+Coverage errors: 0
+Total unique kernel coverage points: 13
+Corpus entries: 4
+Corpus replay: PASS
+=== WEEK 7 FUZZING COMPLETED ===
+[PROC-VM] pid=3 consistency=PASS
+[PROC-VM-STATS] pid=3 current=24576 peak=86016 grow=1 shrink=0
+[OWNER-BEFORE] pid=3 total=13 user=6 pagetable=5 trapframe=1 coverage=1 valid=PASS
+[COV-RESOURCE] freed=1
+[OWNER-AFTER] pid=3 total=0 result=PASS
+[PROC-ACCOUNTING] CONSISTENCY: PASS
+[PAGE-REPORT] unclassified=0 kernel=67 user=9 pagetable=112 trapframe=2 coverage=0 temporary=0
+[PAGE-REPORT] CONSISTENCY: PASS
+$ QEMU: Terminated
+
+Script done on 2026-12-14 21:36:54+07:00 [COMMAND_EXIT_CODE="0"]

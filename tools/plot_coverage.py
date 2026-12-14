@@ -60,7 +60,7 @@ ax.set_ylabel("Cumulative unique coverage points")
 ax.set_title("Project 26134 - Coverage Growth")
 ax.set_ylim(0, max(1, max(y) * 1.15))
 ax.grid(alpha=0.25)
-ax.legend()
+ax.legend(loc="lower right")
 
 ax.annotate(
     f"Final coverage: {y[-1]}",

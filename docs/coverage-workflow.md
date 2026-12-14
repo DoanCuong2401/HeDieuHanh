@@ -80,3 +80,80 @@ flowchart TD
 - Một con testcase được thực thi tại một thời điểm cho mỗi executor.
 - Thống nhất timeout, kill, thu hồi tiến trình và reset QEMU.
 - Thống nhất commit kernel và phiên bản bảng mã điểm.
+
+
+## 7. Full-session coverage verification (R07)
+
+Verification date: 2026-12-14.
+
+Runtime configuration:
+
+- Fuzzer: fuzzer_week7
+- Seed: 12345
+- Testcases per session: 100
+- QEMU configurations: CPUS=1 and CPUS=4
+- Coverage source: real kernel coverage API
+
+### Experimental results
+
+| Metric | CPU1 | CPU4 |
+|---|---:|---:|
+| Requested testcases | 100 | 100 |
+| Validated testcases | 100 | 100 |
+| Validation PASS | 100 | 100 |
+| Validation FAIL | 0 | 0 |
+| Coverage errors | 0 | 0 |
+| Total coverage records | 948 | 948 |
+| Cumulative unique points | 13 | 13 |
+| Corpus entries | 4 | 4 |
+| Corpus replay | PASS | PASS |
+| CSV validation | PASS | PASS |
+
+The generated CPU1 and CPU4 coverage CSV files are
+byte-for-byte identical.
+
+### Coverage growth
+
+| Testcase | New unique points | Cumulative unique |
+|---:|---:|---:|
+| 0 | 0 | 0 |
+| 1 | 8 | 8 |
+| 2 | 2 | 10 |
+| 3 | 1 | 11 |
+| 4 | 2 | 13 |
+| 5-100 | 0 | 13 |
+
+### Evidence files
+
+- results/final-experiment/baseline-cpu1.log
+- results/final-experiment/baseline-cpu4.log
+- results/final-experiment/coverage-cpu1.csv
+- results/final-experiment/coverage-cpu4.csv
+- results/final-experiment/coverage-cpu1.png
+- results/final-experiment/coverage-cpu4.png
+
+### Reproduction
+
+    python3 tools/coverage_session.py input.log output.csv
+    python3 tools/check_coverage_csv.py output.csv
+    python3 tools/plot_coverage.py output.csv output.png
+
+Plotting environment:
+
+- NumPy 1.26.4
+- Matplotlib 3.8.4
+
+### Limitations
+
+Coverage counters are obtained from the real kernel coverage API.
+The session parser validates reported counters but does not
+independently reconstruct individual coverage point IDs.
+
+Coverage reaches a plateau after testcase 4.
+The 13 unique points represent observed instrumented kernel
+points, not complete kernel code coverage.
+
+Full descendant-process coverage aggregation remains outside
+the verified scope of this experiment.
+
+R07 status: VERIFIED for the current fuzzer implementation.
