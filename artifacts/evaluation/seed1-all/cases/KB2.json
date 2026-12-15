@@ -1,0 +1,212 @@
+{
+  "origin": "qemu",
+  "coverage_kind": "selected_hook_transitions",
+  "case_id": "kernel_panic:9da0b8a731c42914b833",
+  "status": "kernel_panic",
+  "diagnostic": "ksan: redzone modified page=<addr> object_size=552 offset=552 | panic: ksan: heap buffer overflow",
+  "iter": 13,
+  "config": {
+    "kbug_mask": 31,
+    "iters": 150,
+    "seed": 1,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-31",
+    "kernel_sha256": "2975fa90facd241c1b287fd43f6c2bdb4e7264758d65c6b57688f119820935bf",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "original_length": 22,
+  "minimized_length": 3,
+  "minimizer_boots": 99,
+  "original_operations": [
+    {
+      "name": "open",
+      "args": [
+        "fuzz.tmp",
+        514
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        -1
+      ]
+    },
+    {
+      "name": "read",
+      "args": [
+        3,
+        4096
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        2
+      ]
+    },
+    {
+      "name": "open",
+      "args": [
+        "README",
+        514
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        65535
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "open",
+      "args": [
+        "fuzz.tmp",
+        2
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        65535
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "write",
+      "args": [
+        5,
+        "fuzz",
+        65535
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        1
+      ]
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        64
+      ]
+    },
+    {
+      "name": "open",
+      "args": [
+        "README",
+        2
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "read",
+      "args": [
+        11,
+        0
+      ]
+    },
+    {
+      "name": "write",
+      "args": [
+        3,
+        "fuzz",
+        4096
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "write",
+      "args": [
+        13,
+        "fuzz",
+        1
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "name": "open",
+      "args": [
+        "README",
+        514
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "write",
+      "args": [
+        5,
+        "fuzz",
+        65535
+      ]
+    }
+  ],
+  "replay": {
+    "case_id": "kernel_panic:9da0b8a731c42914b833",
+    "repeats": 3,
+    "original_operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "ksan: redzone modified page=<addr> object_size=552 offset=552 | panic: ksan: heap buffer overflow"
+      ]
+    },
+    "operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "ksan: redzone modified page=<addr> object_size=552 offset=552 | panic: ksan: heap buffer overflow"
+      ]
+    },
+    "control_fuzzkernel": {
+      "status": "timeout",
+      "case_id": "timeout:9864e6f9ea0b803f5940"
+    },
+    "reproducible": true,
+    "absent_from_control": true
+  },
+  "attribution": {
+    "sufficient": [
+      "KB2"
+    ],
+    "necessary": [
+      "KB2"
+    ]
+  },
+  "planted_defects": [
+    "KB2"
+  ]
+}

@@ -1,3 +1,28 @@
+# Demonstrations
+
+## Live fuzzing of the defective kernel (about 5 minutes)
+
+```sh
+. .venv/bin/activate
+make fuzz-build && make bug-build KBUG_MASK=31      # once, before the demo
+python3 -m fuzzer.kernel_campaign run --kbug-mask 31 --iters 60 --out /tmp/live
+python3 -m fuzzer.kernel_campaign replay artifacts/evaluation/seed26134/KB3/cases/KB3.json
+python3 scripts/plot_coverage.py --input /tmp/live/coverage.csv --output /tmp/live/coverage.png
+```
+
+1. `[iter N] NEW ...` lines appear while random syscall scenarios run, one fresh
+   guest each. With the default seed, 60 scenarios reach KB1, KB2, KB3 and KB5;
+   KB4 needs the default 150.
+2. `[case] ...` lines show each failing scenario being reduced and attributed.
+   This takes longer than the fuzzing because every candidate is a guest boot.
+   To save time, stop here with Ctrl-C and replay a saved case.
+3. Replay prints `reproduced: 3` for the original and the minimized input, and
+   the result of the same input on the control kernel.
+
+Show `logs/*.minimized.log` in the output directory for the real guest console.
+Output directories must not exist yet. Everything below is the other, older demo:
+it does not involve the defective kernel.
+
 # Safe local xv6 reliability demonstration
 
 This workflow runs fixed, ordinary workloads on the current checkout. It is
@@ -111,7 +136,8 @@ identify the actual observations. Output is PNG even with a custom extension.
 ## What differs from live-branch fuzzing
 
 There is no randomized campaign, mutation queue, coverage-guided exploration,
-real crash discovery, or kernel-failure minimization in this demo. Passing fixed
+real crash discovery, or kernel-failure minimization in this second demo; see the
+first section for those. Passing fixed
 workloads proves only those observed checks passed. Kernel addresses/coverage
 can change with builds, and timing is not a benchmark. The finite-buffer tracing
 and per-process/export concurrency limitations remain as documented in

@@ -11,6 +11,36 @@ jobs:
       - run: ./test-xv6.py usertests
       - run: ./test-xv6.py crash
 
+  # Project 26134: everything the upstream xv6 job above does not cover.
+  fuzzer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-misc bc
+      - name: Python environment
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r scripts/requirements-dev.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Python tests
+        run: python -m pytest tests/ -v
+      - name: C sanitizer harnesses
+        run: python scripts/check_kernel_hooks.py
+      - name: Build normal and instrumented kernels
+        run: make -j"$(nproc)" kernel/kernel fs.img fuzz-build
+      - name: Reliability demo (QEMU, host fixtures, plot)
+        run: python scripts/demo_reliability.py --run --output-dir ci-artifacts/demo
+      - name: Fuzz the control kernel and the planted-defect kernels
+        run: python -m fuzzer.kernel_campaign evaluate --out ci-artifacts/evaluation --timeout 20
+      - name: Replay a saved kernel reproducer
+        run: python -m fuzzer.kernel_campaign replay ci-artifacts/evaluation/KB1/cases/KB1.json --timeout 20
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fuzzer-evidence
+          path: ci-artifacts/
+
   macos:
     runs-on: macos-latest
     steps:

@@ -1,0 +1,46 @@
+$ ./test-xv6.py crash
+Namespace(testrex='crash', q=False)
+Test recovery of log
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 977 blocks have been allocated
+balloc: write bitmap block at sector 46
+kill 53185
+recovering tail 0 dst 1352
+recovering tail 1 dst 46
+recovering tail 2 dst 1351
+recovering tail 3 dst 1353
+recovering tail 4 dst 1134
+recovering tail 5 dst 1354
+recovering tail 6 dst 1080
+recovering tail 7 dst 1355
+recovering tail 8 dst 34
+recovering tail 9 dst 1356
+recovering tail 10 dst 1357
+recovering tail 11 dst 1358
+recovering tail 12 dst 1359
+recovering tail 13 dst 1360
+f5             2 29 70000
+OK
+Test recovery of an orphaned file
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 977 blocks have been allocated
+balloc: write bitmap block at sector 46
+wait for kill and reclaim 24
+kill 53279
+ireclaim: orphaned inode 24
+OK
+Test recovery of an orphaned file
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 977 blocks have been allocated
+balloc: write bitmap block at sector 46
+wait for kill and reclaim
+kill 53379
+ireclaim: orphaned inode 24
+OK
+exit=0

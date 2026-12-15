@@ -1,0 +1,182 @@
+{
+  "origin": "qemu",
+  "coverage_kind": "selected_hook_transitions",
+  "case_id": "sanitizer_warning:bc5fb50b3a389a124fc4",
+  "status": "sanitizer_warning",
+  "diagnostic": "kcov_san: WARNING page leak after scenario outstanding=3",
+  "iter": 4,
+  "config": {
+    "kbug_mask": 16,
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-16",
+    "kernel_sha256": "7bef76dd356aaeb459612a2d6933e466193e2238174edd26f5b1299b960bc26f",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "original_length": 20,
+  "minimized_length": 1,
+  "minimizer_boots": 33,
+  "original_operations": [
+    {
+      "name": "close",
+      "args": [
+        2
+      ]
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        1
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "open",
+      "args": [
+        "fuzz.tmp",
+        0
+      ]
+    },
+    {
+      "name": "open",
+      "args": [
+        "fuzz.tmp",
+        1
+      ]
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        65535
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        64
+      ]
+    },
+    {
+      "name": "read",
+      "args": [
+        2,
+        16
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        1
+      ]
+    },
+    {
+      "name": "write",
+      "args": [
+        3,
+        "fuzz",
+        4096
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "close",
+      "args": [
+        2
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "open",
+      "args": [
+        "fuzz.tmp",
+        1
+      ]
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        64
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "name": "open",
+      "args": [
+        "fuzz.tmp",
+        1
+      ]
+    }
+  ],
+  "replay": {
+    "case_id": "sanitizer_warning:bc5fb50b3a389a124fc4",
+    "repeats": 3,
+    "original_operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "kcov_san: WARNING page leak after scenario outstanding=3"
+      ]
+    },
+    "operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "kcov_san: WARNING page leak after scenario outstanding=1"
+      ]
+    },
+    "control_fuzzkernel": {
+      "status": "completed",
+      "case_id": null
+    },
+    "reproducible": true,
+    "absent_from_control": true
+  },
+  "attribution": {
+    "sufficient": [
+      "KB5"
+    ],
+    "necessary": [
+      "KB5"
+    ]
+  },
+  "planted_defects": [
+    "KB5"
+  ]
+}

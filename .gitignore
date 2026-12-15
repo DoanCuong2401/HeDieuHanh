@@ -13,6 +13,8 @@ TAGS
 /.venv/
 .venv/
 /kernel/fuzzkernel
+/kernel/bugkernel-*
+/test-xv6.out
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -27,3 +29,4 @@ credentials.json
 .aws/
 .azure/
 .gcloud/
+/ci-artifacts/

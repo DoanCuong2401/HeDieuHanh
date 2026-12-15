@@ -15,6 +15,7 @@
 #include "sleeplock.h"
 #include "file.h"
 #include "fcntl.h"
+#include "kernel_patches/kbugs.h"
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -338,6 +339,10 @@ sys_open(void)
   if ((n = argstr(0, path, MAXPATH)) < 0)
     return -1;
 
+  // KB5 (bugkernel only): a temporary page for the path lookup, which the
+  // error returns below forget to free.
+  char *scratch = KBUG(5) ? kalloc() : 0;
+
   begin_op();
 
   if (omode & O_CREATE) {
@@ -358,6 +363,8 @@ sys_open(void)
       return -1;
     }
   }
+  if (scratch)
+    kfree(scratch);
 
   if (ip->type == T_DEVICE && (ip->major < 0 || ip->major >= NDEV)) {
     iunlockput(ip);

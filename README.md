@@ -7,11 +7,15 @@ scenario generator, isolated QEMU execution, bounded selected-hook coverage,
 allocator poison checking, opt-in resource accounting, sequence minimization,
 host-only educational fixtures, verified replay and provenance-aware plots.
 
-**Synthetic fixture detection is not discovery of five real kernel vulnerabilities.**
+The fuzzer finds five defects planted in real syscall paths of a separate xv6
+kernel, minimizes each one and replays it in QEMU; see
+[Fuzzing a kernel with planted defects](#fuzzing-a-kernel-with-planted-defects).
+These are planted, known defects, not previously unknown xv6 vulnerabilities.
+The host-only fixtures EDU001-EDU005 are a separate, simulated demonstration.
+
 The normal kernel has no compiler coverage export. Measured tracing covers only
-selected syscall implementation files, not the full kernel. No live buggy branch
-or real kernel-crash reproducer has been demonstrated. Acceptance is deliberately
-not 100%; see the [requirement matrix](artifacts/reports/requirement_matrix.md).
+selected syscall implementation files, not the full kernel. Scope and open points
+per requirement are in the [requirement matrix](artifacts/reports/requirement_matrix.md).
 
 The original upstream [README](README) and [LICENSE](LICENSE) are preserved.
 
@@ -27,9 +31,9 @@ host mocks or ordinary guest tests as satisfying unverified live-kernel claims.
 | Generate and execute syscall scenarios | Seeded grammar, binary protocol, fresh QEMU images | FD model assumes successful acquisition; raw arguments can fail or block |
 | Collect kernel coverage | Actual compiler return-PC hooks in two syscall files | 256-PC prefixes, not full-kernel CFG coverage |
 | Detect memory/resource defects | Poison-on-free/check-on-reuse; opt-in accounting | Not general ASan, double-free detection or ownership-based leak proof |
-| Demonstrate five faults | Five safe host-only mock diagnostic fixtures | Not five discovered guest vulnerabilities; no guest trigger added |
-| Minimize and replay failures | Identity-preserving reduction/replay of fixture sequences | Atomic fixture checks, not a minimized real kernel crash |
-| Show a live demonstration and coverage growth | Ordinary QEMU workloads plus measured selected-hook graph | Fixed reliability demonstration, not live-branch fuzzing or exploit discovery |
+| Demonstrate five faults | Five planted defects (KB1-KB5) in `kernel/bugkernel-<mask>`, found through ordinary syscalls; plus five host-only mock fixtures | Planted, not unknown, defects; off in every other kernel |
+| Minimize and replay failures | Kernel failures reduced to 1-6 syscalls and replayed in fresh guests; also fixture sequences | Deletion only: arguments are not shrunk, no global-minimum proof |
+| Show a live demonstration and coverage growth | Live random campaign on the defective kernel, measured coverage per scenario, ordinary QEMU workloads | Random generation, not coverage-guided mutation |
 
 ## Architecture and repository layout
 
@@ -79,7 +83,7 @@ Use the existing environment if available. An optional fresh setup is:
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install pytest -r scripts/requirements-plot.txt
+python3 -m pip install -r scripts/requirements-dev.txt
 ```
 
 No automatic installation or network access is performed by the demo. The
@@ -118,6 +122,33 @@ means coverage is not run, not that zero coverage was measured.
 
 See [scripts/DEMO.md](scripts/DEMO.md) for deadlines, evidence, plot semantics and
 the explicit differences from fuzzing a live buggy branch.
+
+## Fuzzing a kernel with planted defects
+
+```sh
+# About one minute of fuzzing, then minimization, replay and attribution:
+python3 -m fuzzer.kernel_campaign run --kbug-mask 31 --out /tmp/live
+# Same inputs on the control kernel, each defect alone, and all five together:
+python3 -m fuzzer.kernel_campaign evaluate --out /tmp/evaluation
+# Replay a saved reproducer three times, then once on the control kernel:
+python3 -m fuzzer.kernel_campaign replay artifacts/evaluation/seed26134/KB1/cases/KB1.json
+```
+
+| ID | Planted defect | Detected by |
+| --- | --- | --- |
+| KB1 | Use-after-free: pipe field written after `kfree` | Page poison check at the next `kalloc` |
+| KB2 | Heap overflow: bulk pipe write not clamped to 512 bytes | Redzone check at `kfree` |
+| KB3 | Double free: pipe closed with unread data | Page state check at `kfree` |
+| KB4 | Integer overflow: negative `read` length accepted | Existing xv6 assertion `log_write outside of trans` |
+| KB5 | Page leak: missing `kfree` when `open` fails | Free-page count before and after the scenario |
+
+The defects live behind `KBUG(n)` in [kbugs.h](kernel_patches/kbugs.h).
+`make bug-build KBUG_MASK=31` writes `kernel/bugkernel-31`; the mask is part of all
+file names, and in `kernel/kernel` and `kernel/fuzzkernel` the code compiles to
+nothing. The redzone, double-free and leak checks are in
+[ksan_shadow.c](kernel_patches/ksan_shadow.c) and also run in the control kernel,
+which shows that they do not fire on correct code. The generator has no knowledge
+of the defects. Results: [evaluation](artifacts/evaluation/seed26134/defects.md).
 
 ## Simulation versus real QEMU campaigns
 
@@ -189,9 +220,9 @@ mock QEMU; only saved actual QEMU runs establish guest observations.
 See the [test summary](artifacts/reports/test_summary.md),
 [acceptance matrix](artifacts/reports/requirement_matrix.md),
 [final report](artifacts/reports/final_report.md), and
-[known limitations](artifacts/reports/known_limitations.md). Upstream CI has not
-been validated for the new host framework; normal `usertests -q` is not a claim
-that crash-recovery or all slow tests were rerun.
+[known limitations](artifacts/reports/known_limitations.md). CI runs the upstream
+checks and, in the `fuzzer` job, the Python and C tests, the demo, the evaluation
+and a replay; its logs are kept as the `fuzzer-evidence` artifact.
 
 ## Delivery hygiene, remaining work and license
 
@@ -201,8 +232,8 @@ not deliverables. The pre-existing tracked `kernel/fuzzkernel` changes when buil
 ignore rules do not untrack it. It remains unstaged/uncommitted and needs an
 explicit reviewed tracking cleanup before any future commit. Do not blindly
 stage generated files. Preserve intentional logs/reports/coverage evidence, not
-temporary build products. Real bug discovery/reproduction, broader coverage,
-ownership-aware leak detection and CI integration remain separate work.
+temporary build products. Coverage-guided mutation, tracing beyond two kernel
+files and ownership-aware leak detection remain separate work.
 
 This is based on MIT xv6-RISC-V. Keep the upstream attribution in [README](README)
 and the existing terms in [LICENSE](LICENSE).

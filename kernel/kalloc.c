@@ -9,6 +9,9 @@
 #include "riscv.h"
 #include "defs.h"
 #include "kernel_patches/kcov_san.h"
+#ifdef KSAN_SHADOW
+#include "kernel_patches/ksan_shadow.h"
+#endif
 
 _Static_assert(PGSIZE == KCOV_SAN_PAGE_SIZE, "sanitizer page size mismatch");
 
@@ -54,6 +57,9 @@ kfree(void *pa)
   if (((uint64)pa % PGSIZE) != 0 || (char *)pa < end || (uint64)pa >= PHYSTOP)
     panic("kfree");
 
+#ifdef KSAN_SHADOW
+  ksan_page_free(pa);
+#endif
   // Poison the whole page before publishing it on the free list.
   kcov_san_on_free(pa);
 
@@ -80,6 +86,9 @@ kalloc(void)
     // The link itself occupies the prefix excluded from the check.
     kcov_san_on_alloc(r, sizeof(*r));
     kmem.freelist = r->next;
+#ifdef KSAN_SHADOW
+    ksan_page_alloc(r);
+#endif
   }
   release(&kmem.lock);
 

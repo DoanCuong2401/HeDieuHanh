@@ -31,6 +31,7 @@ CODES = {"open": 1, "read": 2, "write": 3, "close": 4,
 _ARITY = {"open": 2, "read": 2, "write": 3, "close": 1,
           "pipe": 0, "fork": 0, "kill": 1, "sbrk": 1}
 _MASK = (1 << 64) - 1
+_RECORD_PREFIX = re.compile(r"^.*?(?=KCOV_(?:HIT|BEGIN|PC|END|INVALID)\b)", re.DOTALL)
 
 
 def encode_operations(operations: Sequence[Operation]) -> bytes:
@@ -85,7 +86,10 @@ def parse_coverage(log: str) -> tuple[CoverageTrace, ...]:
     completed: dict[tuple[int, int], CoverageTrace] = {}
     pending = None
     values: list[int] = []
-    for line in log.splitlines():
+    # Split on newlines only. Guest writes to the console can leave text without
+    # a newline in front of a record, so drop whatever precedes the marker.
+    for line in re.split(r"\r*\n", log):
+        line = _RECORD_PREFIX.sub("", line)
         if line.startswith("KCOV_INVALID "):
             raise ValueError("kernel rejected corrupt coverage state")
         hit = re.fullmatch(r"KCOV_HIT pid=(\d+) op=(\d+) index=(\d+) pc=(0x[\da-fA-F]+)", line)
@@ -177,7 +181,13 @@ class Xv6Runner:
 
     def __init__(self, *, root: Path | None = None, timeout: float = 5.0,
                  build: bool = True, runs_dir: Path | None = None,
-                 qemu_binary: str = "qemu-system-riscv64"):
+                 qemu_binary: str = "qemu-system-riscv64", kbug_mask: int = 0):
+        """kbug_mask=0 runs fuzzkernel; 1..31 runs the separate, deliberately
+        defective kernel/bugkernel-<mask> (see kernel_patches/kbugs.h)."""
+        if type(kbug_mask) is not int or not 0 <= kbug_mask <= 31:
+            raise ValueError("kbug_mask must be an integer within [0, 31]")
+        self.kbug_mask = kbug_mask
+        self.kernel = f"kernel/bugkernel-{kbug_mask}" if kbug_mask else "kernel/fuzzkernel"
         self.timeout = positive_timeout(timeout)
         if type(build) is not bool:
             raise ValueError("build must be bool")
@@ -199,14 +209,15 @@ class Xv6Runner:
             return
         if self.build:
             try:
-                result = subprocess.run(["make", "fuzz-build", "PLANTED_BUG_MASK=0"], cwd=self.root,
+                target = ["bug-build", f"KBUG_MASK={self.kbug_mask}"] if self.kbug_mask else ["fuzz-build"]
+                result = subprocess.run(["make", *target, "PLANTED_BUG_MASK=0"], cwd=self.root,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         text=True, timeout=180)
             except subprocess.TimeoutExpired as error:
                 raise RuntimeError(f"xv6 fuzz build timed out; output={error.output!r}") from error
             if result.returncode:
                 raise RuntimeError("xv6 fuzz build failed:\n" + result.stdout)
-        for name in ("kernel/fuzzkernel", "user/_fuzzexec", "user/_init", "user/_sh", "mkfs/mkfs", "README"):
+        for name in (self.kernel, "user/_fuzzexec", "user/_init", "user/_sh", "mkfs/mkfs", "README"):
             if not (self.root / name).is_file():
                 raise FileNotFoundError(f"missing {name}; run make fuzz-build")
         self._prepared = True
@@ -230,7 +241,7 @@ class Xv6Runner:
             if image.returncode:
                 raise RuntimeError("private mkfs failed:\n" + image.stdout)
             raw = run_qemu(["fuzzexec scenario"], cwd=self.root, timeout=self.timeout,
-                           kernel=self.root / "kernel/fuzzkernel", disk_image=stage / "fs.img",
+                           kernel=self.root / self.kernel, disk_image=stage / "fs.img",
                            qemu_binary=self.qemu_binary, cpus=1,
                            stop_pattern=rb"(?:^|\n)(?:panic: [^\r\n]*|FUZZ_DONE status=-?\d+)[\r\n]")
         result = classify_result(raw, operations)

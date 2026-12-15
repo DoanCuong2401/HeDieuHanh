@@ -1,0 +1,27 @@
+{
+  "origin": "qemu",
+  "config": {
+    "kbug_mask": 0,
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/fuzzkernel",
+    "kernel_sha256": "a510b234a858ebb7f4c221ca1078630c7b0e9e15dcacb4c1f9e08bf1881ca1d5",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "jobs": 6,
+  "fuzzing_seconds": 38.9,
+  "statuses": {
+    "completed": 124,
+    "timeout": 26
+  },
+  "coverage_kind": "selected_hook_transitions",
+  "total_transitions": 65,
+  "hang_candidates": 15,
+  "unique_defects": [],
+  "planted_defects_found": []
+}

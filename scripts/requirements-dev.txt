@@ -1,0 +1,4 @@
+# Everything needed for the tests and "make fmt".
+-r requirements-plot.txt
+pytest>=8,<10
+clang-format==21.1.8

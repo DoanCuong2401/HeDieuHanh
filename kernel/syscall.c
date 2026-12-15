@@ -8,6 +8,7 @@
 #include "defs.h"
 #ifdef FUZZ_COVERAGE
 #include "kernel_patches/fuzz_cov.h"
+#include "kernel_patches/ksan_shadow.h"
 #endif
 
 // Fetch the uint64 at addr from the current process.
@@ -151,7 +152,10 @@ syscall(void)
     argint(1, &index);
     argint(2, &code);
     argaddr(3, &result);
-    p->trapframe->a0 = fuzz_cov_control(action, index, code, result);
+    if (action == 2 || action == 3)
+      p->trapframe->a0 = ksan_leak_control(action);
+    else
+      p->trapframe->a0 = fuzz_cov_control(action, index, code, result);
     return;
   }
 #endif
