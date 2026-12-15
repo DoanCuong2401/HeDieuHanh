@@ -21,6 +21,7 @@ Bộ sinh và kiểm thử chuỗi syscall trên **xv6-RISC-V chạy bằng QEMU
 13. [Kiểm thử tự động và regression](#kiem-thu)
 14. [Kết quả thực nghiệm](#ket-qua)
 15. [Ma trận R01–R11](#ma-tran)
+    - [Lệnh chạy và cách nhận biết đạt/không đạt từng yêu cầu](#chay-tung-yeu-cau)
 16. [Demo 5–10 phút](#demo)
 17. [Khắc phục sự cố](#su-co)
 18. [Hạn chế và hướng phát triển](#han-che)
@@ -532,11 +533,314 @@ Bảng sau theo **các campaign single-defect**, đối chiếu [defects.md](art
 | R06 | Lưu và giảm reproducer | Reducer xóa chuỗi, giữ failure ID, không giảm đối số | [minimizer.py](fuzzer/minimizer.py), [cases KB1](artifacts/evaluation/seed26134/KB1/cases/KB1.json); tiêu chí R05–R06 chưa chốt | Implemented but not fully verified |
 | R07 | Leak detection mở rộng | So free-page baseline quanh worker | [ksan_shadow.c](kernel_patches/ksan_shadow.c), [KB5](artifacts/evaluation/seed26134/KB5/cases/KB5.json); không identity/owner | Partially implemented |
 | R08 | Accounting và kiểm tra false positive | Scope/budget, host harness, control 150 ca | [test_kcov_san.c](tests/test_kcov_san.c), [control summary](artifacts/evaluation/seed26134/control/summary.json); chưa tổng quát mọi resource | Partially implemented |
-| R09 | Demo tích hợp | Có workflow demo thường và log PASS | [demo script](scripts/demo_reliability.py), [demo.log](artifacts/logs/completion/demo.log); chưa chạy lại toàn script lần này | Implemented but not fully verified |
+| R09 | Demo tích hợp | Có workflow demo thường và log PASS; đã chạy lại demo an toàn end-to-end | [demo script](scripts/demo_reliability.py), [demo.log](artifacts/logs/completion/demo.log), [kiểm tra bổ sung](#chay-tung-yeu-cau) | Implemented and verified |
 | R10 | Số liệu và biểu đồ coverage | CSV có provenance, validator và PNG | [plotter](scripts/plot_coverage.py), [PNG](artifacts/evaluation/seed26134/control/coverage.png); vẽ lại thành công | Implemented and verified |
 | R11 | Replay có kiểm tra | Replay host được chạy lại; QEMU KB có record 3/3 và đối chứng | [replay script](scripts/replay_bug.sh), [record KB3](artifacts/evaluation/seed26134/KB3/cases/KB3.json); không chạy lại kernel lỗi | Implemented but not fully verified |
 
 Coverage-guided corpus selection/mutation: **Not implemented**. Không tự gán phần còn thiếu này cho một R-ID nếu chưa có đề gốc. Không quy đổi bảng thành tỷ lệ % hoàn thiện.
+
+<a id="chay-tung-yeu-cau"></a>
+### 15.1. Cách chạy và đánh giá từng yêu cầu trên terminal
+
+Các hướng dẫn R01–R11 dưới đây dùng **ánh xạ làm việc trong bảng mục 15**, không thay thế đề bài gốc còn thiếu. Mỗi mục phân biệt **chạy kiểm tra mới** và **đọc bằng chứng lịch sử**. Một kiểm tra nhỏ đạt không tự nâng trạng thái nghiệm thu của cả yêu cầu.
+
+**Xác minh phần hướng dẫn bổ sung:** đã chạy thành công cả 11 khối R01–R11 trên bản sao scratch của mã nguồn hiện tại (`main@a0ac0c7`, sau commit README đầu tiên), cùng môi trường Ubuntu 22.04/QEMU 8.2.10 ở mục 4. Có 12 grammar tests, 14 minimizer tests, 9 fixture/replay tests đạt; 6 C harness đạt; demo end-to-end báo `[summary] status=PASS`; replay workload QEMU thường đạt 2/2. R05 và R07 chỉ đọc artifact, không chạy lại lỗi KB. Đây là đợt kiểm tra bổ sung, không phải chạy lại toàn bộ 77 Python tests của mục 14; log/output mới chỉ ở scratch, không thêm vào repository.
+
+**Chuẩn bị một lần — Ubuntu terminal, tại gốc repository:**
+
+```bash
+# Nếu đã tạo venv theo mục 4, kích hoạt trước khi chạy các bước dưới.
+XV6_CHECK_DIR=$(mktemp -d /tmp/xv6-check.XXXXXX)
+export XV6_CHECK_DIR
+printf 'Thu muc ket qua: %s\n' "$XV6_CHECK_DIR"
+```
+
+Giữ cùng terminal để biến này tồn tại. Mỗi lần chạy lại R08, dùng thư mục kết quả mới vì campaign không ghi đè thư mục đã có. **Các lệnh build/test có thể tạo output và cache trong checkout**; nếu cần giữ nguyên workspace, chạy tại bản sao dùng riêng. Chỉ việc sửa tài liệu lần này mới bị giới hạn ở README, không có nghĩa các lệnh hướng dẫn là read-only.
+
+| Cách đọc kết quả | Ý nghĩa |
+| --- | --- |
+| `PASS Rxx` trong ví dụ Python bên dưới | Do chính đoạn kiểm tra minh bạch trong README in sau khi các `assert` đạt; không phải CLI có sẵn của project |
+| `OK` của unittest / `PASS <tên>` của C harness | Kiểm tra host đạt, chưa chứng minh QEMU thật đạt |
+| `AssertionError`, `FAILED`, `FAIL`, UBSan lỗi ngoài chẩn đoán được harness bắt, hoặc command exit khác 0 | Bước kiểm tra không đạt; đọc lỗi và context, không tiếp tục gọi toàn yêu cầu là đạt |
+| Thiếu toolchain, module, executable, log hoặc timeout hạ tầng | **NOT VERIFIED** cho bước phụ thuộc đó; không kết luận implementation sai hoặc đạt |
+| Panic/warning trong console kernel thường | Không đạt bước chạy thường, cần điều tra; khác panic mô phỏng đã được bắt trong harness |
+
+Sau **từng lệnh** muốn kiểm tra mã thoát, nhập ngay `echo $?` trong Ubuntu terminal: `0` nghĩa là lệnh vừa chạy thành công theo tiêu chí của lệnh đó, số khác 0 là thất bại. Không chờ chạy thêm lệnh khác rồi mới đọc `$?`. Không chỉ dựa vào exit 0 của QEMU: cần marker/status guest và các kiểm tra bên dưới. Các khối “kết quả” chỉ trích marker hoặc giá trị ổn định, không giả lập toàn bộ console.
+
+| Yêu cầu | Đi tới hướng dẫn |
+| --- | --- |
+| R01 | [Build, boot và usertests](#chay-r01) |
+| R02 | [Grammar và seed](#chay-r02) |
+| R03 | [Coverage QEMU thật](#chay-r03) |
+| R04 | [Sanitizer harness](#chay-r04) |
+| R05 | [Đọc bằng chứng năm lỗi cài sẵn](#chay-r05) |
+| R06 | [Minimizer và reproducer](#chay-r06) |
+| R07 | [Page leak accounting](#chay-r07) |
+| R08 | [Đối chứng và false positive](#chay-r08) |
+| R09 | [Demo tích hợp](#chay-r09) |
+| R10 | [CSV và biểu đồ](#chay-r10) |
+| R11 | [Replay có kiểm tra](#chay-r11) |
+
+<a id="chay-r01"></a>
+### 15.2. R01 — Build, boot và regression kernel thường
+
+**Ubuntu terminal — chạy mới, fault injection tắt:**
+
+```bash
+make -B kernel_patches/planted_bugs.o PLANTED_BUG_MASK=0
+make -j2 kernel/kernel fs.img fuzz-build PLANTED_BUG_MASK=0
+make check-qemu-version
+python3 - <<'PY'
+from fuzzer.qemu_runner import run_qemu
+r = run_qemu(["ls", "echo hello", "forktest", "usertests -q"], timeout=300, cpus=3)
+print(r.stdout)
+assert r.exit_code == 0 and not r.timed_out, "QEMU loi hoac timeout"
+assert "panic:" not in r.stdout, "Kernel thuong bi panic"
+assert "fork test OK" in r.stdout, "forktest chua dat"
+assert "ALL TESTS PASSED" in r.stdout, "usertests chua dat"
+print("PASS R01: QEMU normal, forktest va quick usertests")
+PY
+```
+
+**Đạt bước này:** build exit 0; console chứa `fork test OK`, `ALL TESTS PASSED`, cuối cùng `PASS R01: QEMU normal, forktest va quick usertests`. Test bảo vệ có thể in `usertrap()` rồi `OK`; không đồng nghĩa kernel panic.
+
+**Không đạt:** compiler/linker lỗi, thiếu marker, `panic:`, timeout hoặc `AssertionError`. Thiếu môi trường là NOT VERIFIED. Đây là quick usertests; muốn full/regression phục hồi, xem các lệnh riêng ở mục 13. Không nhập lệnh nào vào xv6 shell: Python tự gửi command tới guest và thoát QEMU snapshot.
+
+<a id="chay-r02"></a>
+### 15.3. R02 — Grammar, seed và kiểm tra scenario
+
+**Ubuntu terminal — host tests, không boot QEMU:**
+
+```bash
+python3 -m unittest discover -s tests -p 'test_grammar.py' -v
+python3 -m fuzzer.grammar --seed 26134 --length 3 --hex 0xffffffff
+```
+
+**Đạt:** unittest kết thúc `OK`; lệnh thứ hai xuất JSON gồm 3 operation. Với mã và cấu hình này, output đã quan sát là:
+
+```json
+[{"args":[],"name":"pipe"},{"args":[4],"name":"close"},{"args":[1,"fuzz",0],"name":"write"}]
+```
+
+**Không đạt:** unittest `FAIL`/`ERROR`, CLI từ chối cấu hình hợp lệ hoặc JSON không đúng số operation. Không dùng seed khác rồi bắt buộc output giống mẫu này. Grammar test đạt không bảo đảm mọi boundary syscall thật không chặn.
+
+<a id="chay-r03"></a>
+### 15.4. R03 — Coverage trên QEMU thật, kernel đối chứng
+
+Thực hiện build ở R01 trước. **Ubuntu terminal:**
+
+```bash
+python3 - <<'PY'
+from fuzzer.xv6_runner import Xv6Runner
+ops = [{"name": "open", "args": ["README", 0]},
+       {"name": "read", "args": [3, 16]},
+       {"name": "close", "args": [3]}]
+r = Xv6Runner(build=False, timeout=30)(ops)
+print("status=", r.status, "qemu_exit=", r.exit_code, "guest_exit=", r.guest_exit)
+print("returns=", r.returns)
+print("traces=", len(r.traces), "transitions=", len(r.coverage),
+      "dropped=", sum(t.dropped for t in r.traces))
+assert r.status == "completed" and r.exit_code == 0 and r.guest_exit == 0
+assert r.returns == ((0, 3), (1, 16), (2, 0))
+assert len(r.traces) == 3 and all(t.complete and t.dropped == 0 for t in r.traces)
+assert r.origin == "qemu" and r.coverage_kind == "selected_hook_transitions"
+assert len(r.coverage) > 0, "Khong quan sat duoc selected-hook transitions"
+print("PASS R03: selected-hook coverage tu QEMU that")
+PY
+```
+
+**Đạt:** `status= completed`, hai exit bằng 0, returns `((0, 3), (1, 16), (2, 0))`, 3 complete traces, dropped 0, transitions > 0 và `PASS R03`. Build đã rà soát có **30 transitions**; script cố ý không ép đúng 30 vì địa chỉ/số hook có thể đổi theo toolchain.
+
+**Không đạt bước này:** status khác completed, thiếu trace/return, trace bị drop, giao thức invalid hoặc coverage rỗng. Build normal không export tracing; phải dùng fuzzkernel như adapter. Dù đạt, phạm vi vẫn chỉ hai file, không đạt mục tiêu coverage toàn kernel nếu đề yêu cầu rộng hơn.
+
+<a id="chay-r04"></a>
+### 15.5. R04 — Poison, shadow và kiểm tra allocator
+
+**Ubuntu terminal — host C harness, không bật lỗi trong QEMU:**
+
+```bash
+python3 scripts/check_kernel_hooks.py
+```
+
+**Các marker đạt của script hiện tại:**
+
+```text
+PASS kcov_san
+PASS fuzz_cov
+PASS concurrency
+PASS ksan_shadow
+PASS fixtures_disabled
+PASS fixtures_mock_enabled
+```
+
+**Đạt:** đủ 6 marker, exit 0. Harness kiểm tra cả tình huống poison/shadow sai và bắt panic mock được kỳ vọng; `fixtures_mock_enabled` là **host mock**, không phải kernel lỗi đang chạy. Các dòng `all tests passed`/`disabled mode passed` có thể xen giữa marker.
+
+**Không đạt:** thiếu marker, compiler lỗi, assert/UBSan không được xử lý, script exit khác 0. PASS không có nghĩa có sanitizer mọi load/store hoặc đã phát hiện mọi use-after-free. R01 là kiểm tra thêm kernel thường không bị panic trên workload bình thường.
+
+<a id="chay-r05"></a>
+### 15.6. R05 — Kiểm tra bằng chứng năm lỗi cài sẵn
+
+**Chỉ đọc artifact đã lưu**, không chạy `evaluate`, không bật KB. **Ubuntu terminal:**
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+base = Path("artifacts/evaluation/seed26134")
+evaluation = json.loads((base / "evaluation.json").read_text())
+expected = {f"KB{i}" for i in range(1, 6)}
+assert evaluation["pass"] is True and evaluation["control_defects"] == 0
+assert set(evaluation["found_in_isolation"]) == expected
+assert set(evaluation["found_in_combined_kernel"]) == expected
+for name in sorted(expected):
+    r = json.loads((base / name / "cases" / f"{name}.json").read_text())
+    assert r["origin"] == "qemu" and name in r["planted_defects"]
+    assert r["replay"]["reproducible"] and r["replay"]["absent_from_control"]
+    print(name, "record=OK", "status=" + r["status"])
+print("PASS R05: bang chung luu san du KB1-KB5; KHONG chay lai kernel loi")
+PY
+```
+
+**Đạt việc kiểm tra artifact:** đủ KB1–KB5, KB1–KB4 là `kernel_panic`, KB5 là `sanitizer_warning`, cuối cùng `PASS R05`. Không gán kết quả này thành “vừa tìm được 5 lỗi” hoặc xác minh authenticity của raw log chỉ bằng JSON.
+
+**Không đạt việc kiểm tra artifact:** ID thiếu, không replay được theo record, evaluation không PASS hoặc còn finding trên đối chứng. Thiếu file/JSON sai là thiếu hoặc lỗi bằng chứng; **chạy lại kernel lỗi vẫn NOT VERIFIED**. Tiêu chí nghiệm thu R05 còn chờ xác nhận như bảng mục 15.
+
+<a id="chay-r06"></a>
+### 15.7. R06 — Minimizer và testcase đã giảm
+
+**Ubuntu terminal — chạy reducer unit tests rồi đọc reproducer thật đã lưu:**
+
+```bash
+python3 -m unittest discover -s tests -p 'test_minimizer.py' -v
+python3 - <<'PY'
+import json
+from pathlib import Path
+base = Path("artifacts/evaluation/seed26134")
+for i in range(1, 6):
+    name = f"KB{i}"
+    r = json.loads((base / name / "cases" / f"{name}.json").read_text())
+    assert r["original_length"] == len(r["original_operations"])
+    assert r["minimized_length"] == len(r["operations"]) < r["original_length"]
+    assert r["replay"]["reproducible"] and r["replay"]["absent_from_control"]
+    print(f'{name}: {r["original_length"]} -> {r["minimized_length"]}')
+print("PASS R06: unit tests doc lap; record giam chuoi co replay luu san")
+PY
+```
+
+**Đạt hai bước:** unittest `OK`; các record single-defect in `KB1: 22 -> 4`, `KB2: 19 -> 3`, `KB3: 21 -> 3`, `KB4: 19 -> 3`, `KB5: 20 -> 1`. Script chỉ kiểm tra record và metadata replay, không tự chạy lại các syscall lỗi. Unit tests mới là phần thực thi reducer trong bước này.
+
+**Không đạt:** unit tests FAIL, length sai, chuỗi không giảm hoặc metadata không giữ failure identity. Chuỗi ngắn hơn mà không giữ cùng lỗi chưa đủ đạt; đọc record không chứng minh tối ưu toàn cục hoặc thu nhỏ đối số.
+
+<a id="chay-r07"></a>
+### 15.8. R07 — Page leak accounting có giới hạn
+
+Chạy C harness R04 để kiểm tra logic shadow/accounting trên host. Sau đó **Ubuntu terminal — chỉ đọc bằng chứng KB5:**
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+r = json.loads(Path("artifacts/evaluation/seed26134/KB5/cases/KB5.json").read_text())
+assert r["status"] == "sanitizer_warning"
+assert r["replay"]["reproducible"] and r["replay"]["absent_from_control"]
+for key in ("original_operations", "operations"):
+    evidence = r["replay"][key]
+    assert evidence["reproduced"] == r["replay"]["repeats"] == 3
+    assert any("WARNING page leak" in line for line in evidence["diagnostics"])
+    print(key, evidence["diagnostics"])
+print("PASS R07: record page accounting; KHONG phai leak attribution day du")
+PY
+```
+
+**Đạt phạm vi evidence:** record gốc có `outstanding=3`, record giảm có `outstanding=1`, replay đã lưu 3/3 và không có cùng warning trên đối chứng. Đó là số trang thiếu so baseline, không phải owner/stack của object bị leak.
+
+**Không đạt phạm vi evidence:** không có warning dự kiến, không đủ replay hoặc warning cùng định danh xuất hiện ở đối chứng. Không có warning trong một workload sạch chỉ chứng minh chưa thấy lệch trang ở workload đó, không xác minh được khả năng phát hiện mọi leak. Live KB5 chưa chạy lại ở đây.
+
+<a id="chay-r08"></a>
+### 15.9. R08 — Accounting và kiểm tra đối chứng không cảnh báo sai
+
+**Ubuntu terminal — QEMU mới, mask 0, thư mục đầu ra mới:**
+
+```bash
+python3 -m fuzzer.kernel_campaign run --kbug-mask 0 --iters 3 --length 8 --seed 26134 --jobs 1 --timeout 10 --expect 0 --out "$XV6_CHECK_DIR/control"
+python3 - <<'PY'
+import json, os
+from pathlib import Path
+s = json.loads((Path(os.environ["XV6_CHECK_DIR"]) / "control/summary.json").read_text())
+print("statuses=", s["statuses"], "hang_candidates=", s["hang_candidates"])
+assert s["origin"] == "qemu" and s["config"]["kbug_mask"] == 0
+assert s["unique_defects"] == [] and s["planted_defects_found"] == []
+assert s["statuses"] == {"completed": 3} and s["hang_candidates"] == 0
+print("PASS R08: 3 scenario doi chung hoan tat, khong finding")
+PY
+```
+
+**Đạt smoke này:** `statuses= {'completed': 3}`, `hang_candidates= 0`, `unique_defects: []`, `planted_defects_found: []` và `PASS R08`; kiểm thử budget/concurrency host tham chiếu các PASS ở R04.
+
+**Không đạt smoke:** warning/panic bất thường hoặc không đủ 3 completed. Nếu timeout, bước smoke chưa đạt nhưng cần phân biệt chặn hợp lệ/hạ tầng, không tự gán false positive. Có thể `--expect 0` vẫn exit 0 khi không có finding nhưng có timeout, vì vậy đoạn Python kiểm tra completed riêng. Ba ca không chứng minh false-positive rate bằng 0; tập 150 ca lưu sẵn có 26 timeout, xem mục 14.
+
+<a id="chay-r09"></a>
+### 15.10. R09 — Demo tích hợp toàn hệ thống
+
+**Ubuntu terminal — chạy mới, có build và QEMU thường, có fixture host riêng:**
+
+```bash
+python3 scripts/demo_reliability.py --run --output-dir "$XV6_CHECK_DIR/demo"
+find "$XV6_CHECK_DIR/demo/reports" -name summary.json -print
+```
+
+**Đạt:** lệnh demo exit 0; thấy `fork test OK`, `ALL TESTS PASSED`, các dòng `[measured selected hooks]`, fixture ghi nhãn `[synthetic fixture, NOT a kernel vulnerability]`, cuối có `[summary] status=PASS output=...`. `...` là run path thực tế, không phải chuỗi phải khớp nguyên văn. Đọc summary ở đường dẫn `find` in ra; không dùng exit của `find` thay exit của demo.
+
+**Không đạt:** `[summary] status=FAIL`, demo exit khác 0, lỗi stage, timeout, marker thiếu, disk hash thay đổi hoặc coverage không hoàn tất. Fixture EDU PASS không bù được pha normal/measured FAIL. Không dùng `--skip-measured` rồi tuyên bố đạt pha đo coverage. Các count cụ thể phụ thuộc build.
+
+<a id="chay-r10"></a>
+### 15.11. R10 — CSV có provenance và biểu đồ
+
+**Ubuntu terminal — vẽ lại dữ liệu QEMU có sẵn, không chạy kernel lỗi:**
+
+```bash
+python3 scripts/plot_coverage.py --input artifacts/evaluation/seed26134/control/coverage.csv --output "$XV6_CHECK_DIR/control-coverage.png"
+python3 - <<'PY'
+import os
+from pathlib import Path
+p = Path(os.environ["XV6_CHECK_DIR"]) / "control-coverage.png"
+assert p.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), "Output khong phai PNG"
+print("PASS R10: plotter chap nhan CSV va tao PNG", p)
+PY
+```
+
+**Đạt:** plotter exit 0 (CLI có thể không in gì), Python in `PASS R10` và ảnh mở được. Đường của CSV lưu sẵn kết thúc ở **65 selected-hook transitions**, không phải 65%. Có thể mở PNG bằng giao diện file của VS Code; không cần cài thêm lệnh mở ảnh để chạy kiểm tra.
+
+**Không đạt:** parser CSV báo lỗi, provenance bị trộn, output thiếu hoặc PNG hỏng. Header PNG chỉ là smoke kiểm tra file, không độc lập chứng minh raw data đúng hay coverage đầy đủ. Nếu lần vẽ thất bại nhưng còn ảnh từ lần trước, không dùng ảnh cũ làm bằng chứng đạt lần mới.
+
+<a id="chay-r11"></a>
+### 15.12. R11 — Replay cùng testcase và giữ failure identity
+
+**Ubuntu terminal — kiểm thử replay host rồi replay workload QEMU bình thường hai lần:**
+
+```bash
+python3 -m unittest discover -s tests -p 'test_fixture_minimization.py' -v
+python3 - <<'PY'
+from fuzzer.xv6_runner import Xv6Runner
+ops = [{"name": "open", "args": ["README", 0]},
+       {"name": "read", "args": [3, 16]},
+       {"name": "close", "args": [3]}]
+runner = Xv6Runner(build=False, timeout=30)
+observed = []
+for repeat in range(1, 3):
+    r = runner(ops)
+    assert r.status == "completed" and r.exit_code == 0 and r.guest_exit == 0
+    assert r.returns == ((0, 3), (1, 16), (2, 0))
+    observed.append(r.coverage)
+    print("replay=", repeat, "status=", r.status, "returns=", r.returns)
+assert observed[0] == observed[1], "Coverage khac nhau tren cung workload/build"
+print("PASS R11: replay testcase thuong 2/2; KHONG tai hien loi kernel")
+PY
+```
+
+**Đạt phạm vi chạy mới:** unittest `OK`, hai dòng `status= completed` với cùng returns và coverage, cuối `PASS R11`. Unit tests fixture kiểm tra replay thực sự chạy lại mock, giữ định danh và từ chối record bị sửa; không tạo ra lỗi kernel thật. Với replay kernel lỗi **đã lưu**, R05/R07 đọc evidence; record KB1–KB5 có gốc/giảm replay 3/3 và `absent_from_control=true`.
+
+**Không đạt:** unittest FAIL, guest lỗi, thiếu một lần hoàn tất, returns/coverage khác nhau trên cùng build. Với failure replay, đổi sang diagnostic khác không được tính đạt. KB2 đối chứng timeout nhưng không có cùng panic ID nên record vẫn đánh dấu absent; không được diễn giải thành đối chứng completed. Tái hiện KB thật trong lần chạy hiện tại vẫn **NOT VERIFIED** vì không bật lỗi cố ý trong quy trình này.
 
 <a id="demo"></a>
 ## 16. Hướng dẫn demo đồ án 5–10 phút
@@ -590,7 +894,7 @@ Không chạy full usertests/evaluation mới trong thời lượng ngắn rồi
 - Năm KB là lỗi biết trước được cài riêng; năm EDU là mô phỏng. Chưa có bằng chứng tìm lỗ hổng mới, fuzz liên tục dài hạn, benchmark thống kê hoặc đầy đủ tỷ lệ coverage.
 - R05–R06 còn tiêu chí nghiệm thu chưa xác nhận; thiếu đề R01–R11 gốc. Không đánh dấu “hoàn thành 100%”.
 - Metadata artifact thiếu commit tự nhận diện; cần lưu provenance tái lập mạnh hơn trong công việc tiếp theo. Nhánh hiện tại có binary fuzzkernel được Git theo dõi; build ở workspace có thể làm dirty binary đó.
-- **NOT VERIFIED trong đợt sửa tài liệu:** cài đặt apt/pip mới; toàn script demo end-to-end; full usertests/crash qua test-xv6; evaluation/replay kernel lỗi; GitHub Actions; toolchain macOS; formatter pin 21.1.8. Không chạy lỗi cố ý để hoàn tất tài liệu.
+- **NOT VERIFIED trong đợt sửa tài liệu:** cài đặt apt/pip mới; full usertests/crash qua test-xv6; evaluation/replay kernel lỗi; GitHub Actions; toolchain macOS; formatter pin 21.1.8. Demo an toàn end-to-end đã được chạy bổ sung ở mục 15.1. Không chạy lỗi cố ý để hoàn tất tài liệu.
 
 <a id="tham-khao"></a>
 ## 19. Tài liệu tham khảo và đóng góp
