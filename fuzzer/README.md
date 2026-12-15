@@ -239,13 +239,16 @@ only invocation cannot be removed while retaining the target outcome. This
 does **not** minimize the internal byte operations, arguments, or a real kernel
 reproducer; fixtures are atomic, and global-minimum claims are not made.
 
+The records are not stored in this branch. The `--generate-all` command below
+writes them to `artifacts/reproducers/educational/`.
+
 | Fixture | Saved original/reduced sequences and evidence |
 | --- | --- |
-| EDU001 | [Poison mismatch record](../artifacts/reproducers/educational/EDU001.json) |
-| EDU002 | [Bounds validation record](../artifacts/reproducers/educational/EDU002.json) |
-| EDU003 | [Duplicate bookkeeping release record](../artifacts/reproducers/educational/EDU003.json) |
-| EDU004 | [Checked arithmetic record](../artifacts/reproducers/educational/EDU004.json) |
-| EDU005 | [Resource imbalance record](../artifacts/reproducers/educational/EDU005.json) |
+| EDU001 | Poison mismatch record, `EDU001.json` |
+| EDU002 | Bounds validation record, `EDU002.json` |
+| EDU003 | Duplicate bookkeeping release record, `EDU003.json` |
+| EDU004 | Checked arithmetic record, `EDU004.json` |
+| EDU005 | Resource imbalance record, `EDU005.json` |
 
 Each versioned JSON record contains `fixture_id`, `original_sequence`,
 `reduced_sequence`, `original_length`, `reduced_length`, `expected_diagnostic`,
