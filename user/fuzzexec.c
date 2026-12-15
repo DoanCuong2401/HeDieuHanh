@@ -7,6 +7,7 @@
 #include "kernel_patches/fuzz_cov.h"
 
 #define MAX_INPUT 131072
+#define MAX_OPERATIONS 4096
 static uchar input[MAX_INPUT];
 static uchar buffer[65536];
 
@@ -20,6 +21,46 @@ struct operation {
   uint64 b;
   uint64 c;
 };
+
+_Static_assert(sizeof(struct operation) == 32, "scenario wire layout mismatch");
+
+// Validate the ENTIRE file before executing any generated syscall. Malformed
+// input must not execute a valid prefix before a later bounds/format error.
+static int
+valid_scenario(uint count, uint size)
+{
+  uint offset = 8;
+  if (count > MAX_OPERATIONS)
+    return 0;
+  for (uint i = 0; i < count; i++) {
+    struct operation op;
+    if (offset > size || sizeof(op) > size - offset)
+      return 0;
+    memmove(&op, input + offset, sizeof(op));
+    offset += sizeof(op);
+    if (op.code < 1 || op.code > 8 || op.text_len >= sizeof(buffer) ||
+        op.text_len > size - offset)
+      return 0;
+    if (op.code != 1 && op.code != 3 && op.text_len != 0)
+      return 0;
+    if (op.code == 1) {
+      if (op.text_len == 0)
+        return 0;
+      for (uint j = 0; j < op.text_len; j++)
+        if (input[offset + j] == 0)
+          return 0;
+    }
+    offset += op.text_len;
+  }
+  return offset == size;
+}
+
+static void __attribute__((noreturn))
+finish(int status)
+{
+  printf("\nFUZZ_DONE status=%d\n", status);
+  exit(status);
+}
 
 static long
 control(int action, int index, int code, uint64 result)
@@ -80,24 +121,27 @@ int
 main(int argc, char **argv)
 {
   if (argc != 2)
-    exit(2);
+    finish(2);
   int fd = open(argv[1], O_RDONLY);
   if (fd < 0)
-    exit(2);
-  int size = 0, n;
+    finish(2);
+  int size = 0, n = 0;
   while (size < MAX_INPUT && (n = read(fd, input + size, MAX_INPUT - size)) > 0)
     size += n;
+  uchar extra;
+  int invalid = n < 0 || (size == MAX_INPUT && read(fd, &extra, 1) != 0);
   close(fd); // fd 3 is free before the scenario, just as grammar assumes.
-  if (size < 8 || memcmp(input, "XFU1", 4) != 0)
-    exit(2);
+  if (invalid || size < 8 || memcmp(input, "XFU1", 4) != 0)
+    finish(2);
   uint count;
   memmove(&count, input + 4, 4);
+  if (!valid_scenario(count, size))
+    finish(2);
   int worker = fork();
   if (worker == 0)
     execute(count, size);
   int status = -1;
   if (worker < 0 || wait(&status) != worker)
     status = 4;
-  printf("\nFUZZ_DONE status=%d\n", status);
-  exit(status);
+  finish(status);
 }

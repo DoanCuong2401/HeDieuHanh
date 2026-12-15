@@ -7,10 +7,9 @@ See README.md in this directory for the wire protocol and coverage scope.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict
 import hashlib
 import json
-import math
 from pathlib import Path
 import re
 import struct
@@ -18,11 +17,13 @@ import subprocess
 import tempfile
 
 if __package__:
-    from .grammar import Operation
-    from .qemu_runner import QemuResult, run_qemu
+    from .grammar import MAX_OPERATIONS, Operation
+    from .qemu_runner import QemuResult, executable_name, positive_timeout, run_qemu
+    from .results import CoverageTrace, RunResult
 else:
-    from grammar import Operation
-    from qemu_runner import QemuResult, run_qemu
+    from grammar import MAX_OPERATIONS, Operation
+    from qemu_runner import QemuResult, executable_name, positive_timeout, run_qemu
+    from results import CoverageTrace, RunResult
 
 
 CODES = {"open": 1, "read": 2, "write": 3, "close": 4,
@@ -32,46 +33,30 @@ _ARITY = {"open": 2, "read": 2, "write": 3, "close": 1,
 _MASK = (1 << 64) - 1
 
 
-@dataclass(frozen=True)
-class CoverageTrace:
-    pid: int
-    operation: int
-    pcs: tuple[int, ...]
-    complete: bool
-    dropped: int = 0
-
-
-@dataclass(frozen=True)
-class RunResult:
-    coverage: frozenset[str]
-    case_id: str | None = None
-    status: str = "completed"
-    stdout: str = ""
-    exit_code: int = 0
-    guest_exit: int | None = None
-    timed_out: bool = False
-    panic: str | None = None
-    traces: tuple[CoverageTrace, ...] = ()
-    returns: tuple[tuple[int, int], ...] = ()
-    pcs: tuple[int, ...] = ()
-
-
 def encode_operations(operations: Sequence[Operation]) -> bytes:
     """Encode raw syscall arguments, never interpolate them into C/shell text.
 
     Numeric boundary values are retained modulo 2**64 on the wire; xv6's
     int-taking syscalls consume their low 32 bits, as in the native ABI.
     """
+    # Validate incrementally: constructing a full JSON copy first could allocate
+    # hundreds of MB for a scenario already exceeding the guest byte limit.
+    if not isinstance(operations, Sequence) or isinstance(operations, (str, bytes, bytearray)):
+        raise ValueError("operations must be an ordered sequence")
+    if len(operations) > MAX_OPERATIONS:
+        raise ValueError("too many operations")
     payload = bytearray(b"XFU1" + struct.pack("<I", len(operations)))
     for operation in operations:
+        if not isinstance(operation, dict) or set(operation) != {"name", "args"}:
+            raise ValueError("each operation must contain exactly name and args")
         name, args = operation["name"], operation["args"]
-        if name not in CODES or len(args) != _ARITY[name]:
+        if not isinstance(name, str) or name not in CODES or not isinstance(args, list) or len(args) != _ARITY[name]:
             raise ValueError(f"unsupported operation/arity: {operation!r}")
         text = b""
         numbers = list(args)
         if name == "open":
-            if not isinstance(args[0], str) or "\0" in args[0]:
-                raise ValueError("open path must be a string without NUL")
+            if not isinstance(args[0], str) or not args[0] or "\0" in args[0]:
+                raise ValueError("open path must be a non-empty string without NUL")
             text = args[0].encode("utf-8")
             numbers = [args[1]]
         elif name == "write":
@@ -79,14 +64,14 @@ def encode_operations(operations: Sequence[Operation]) -> bytes:
                 raise ValueError("write data must be a string")
             text = args[1].encode("utf-8")
             numbers = [args[0], args[2]]
-        if len(text) >= 65536 or any(not isinstance(n, int) for n in numbers):
+        if len(text) >= 65536 or any(type(n) is not int for n in numbers):
             raise ValueError("invalid argument type or text larger than guest buffer")
         numbers += [0] * (3 - len(numbers))
         payload.extend(struct.pack("<IIQQQ", CODES[name], len(text),
                                    *(number & _MASK for number in numbers)))
         payload.extend(text)
-    if len(payload) > 131072:
-        raise ValueError("encoded scenario exceeds guest input capacity (131072 bytes)")
+        if len(payload) > 131072:
+            raise ValueError("encoded scenario exceeds guest input capacity (131072 bytes)")
     return bytes(payload)
 
 
@@ -101,6 +86,8 @@ def parse_coverage(log: str) -> tuple[CoverageTrace, ...]:
     pending = None
     values: list[int] = []
     for line in log.splitlines():
+        if line.startswith("KCOV_INVALID "):
+            raise ValueError("kernel rejected corrupt coverage state")
         hit = re.fullmatch(r"KCOV_HIT pid=(\d+) op=(\d+) index=(\d+) pc=(0x[\da-fA-F]+)", line)
         begin = re.fullmatch(r"KCOV_BEGIN pid=(\d+) op=(\d+) count=(\d+) dropped=(\d+)", line)
         item = re.fullmatch(r"KCOV_PC index=(\d+) pc=(0x[\da-fA-F]+)", line)
@@ -174,7 +161,8 @@ def classify_result(raw: QemuResult, operations: Sequence[Operation]) -> RunResu
         case_id = status + ":" + hashlib.sha256(symptom.encode()).hexdigest()[:20]
     return RunResult(edges, case_id, status, raw.stdout, raw.exit_code, guest_exit,
                      raw.timed_out, panic, traces, returns,
-                     tuple(pc for trace in traces for pc in trace.pcs))
+                     tuple(pc for trace in traces for pc in trace.pcs),
+                     origin="qemu", coverage_kind="selected_hook_transitions")
 
 
 class Xv6Runner:
@@ -185,28 +173,40 @@ class Xv6Runner:
     stdin reads and full pipes may legitimately block until the host timeout.
     """
 
+    origin = "qemu"
+
     def __init__(self, *, root: Path | None = None, timeout: float = 5.0,
                  build: bool = True, runs_dir: Path | None = None,
                  qemu_binary: str = "qemu-system-riscv64"):
-        if not math.isfinite(timeout) or timeout <= 0:
-            raise ValueError("timeout must be finite and positive")
-        self.root = (root or Path(__file__).resolve().parents[1]).resolve()
-        self.timeout = timeout
+        self.timeout = positive_timeout(timeout)
+        if type(build) is not bool:
+            raise ValueError("build must be bool")
+        try:
+            self.root = (Path(root) if root is not None else Path(__file__).resolve().parents[1]).resolve()
+            self.runs_dir = Path(runs_dir) if runs_dir is not None else None
+            if self.runs_dir is not None and not self.runs_dir.is_absolute():
+                self.runs_dir = self.root / self.runs_dir
+            if any(path is not None and "\0" in str(path) for path in (self.root, self.runs_dir)):
+                raise ValueError("paths must not contain NUL")
+        except (TypeError, OSError) as error:
+            raise ValueError("root and runs_dir must be valid paths") from error
         self.build = build
-        self.runs_dir = runs_dir
-        self.qemu_binary = qemu_binary
+        self.qemu_binary = executable_name(qemu_binary)
         self._prepared = False
 
     def prepare(self) -> None:
         if self._prepared:
             return
         if self.build:
-            result = subprocess.run(["make", "fuzz-build"], cwd=self.root,
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                    text=True, timeout=180)
+            try:
+                result = subprocess.run(["make", "fuzz-build", "PLANTED_BUG_MASK=0"], cwd=self.root,
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, timeout=180)
+            except subprocess.TimeoutExpired as error:
+                raise RuntimeError(f"xv6 fuzz build timed out; output={error.output!r}") from error
             if result.returncode:
                 raise RuntimeError("xv6 fuzz build failed:\n" + result.stdout)
-        for name in ("kernel/fuzzkernel", "user/_fuzzexec", "user/_init", "user/_sh", "mkfs/mkfs"):
+        for name in ("kernel/fuzzkernel", "user/_fuzzexec", "user/_init", "user/_sh", "mkfs/mkfs", "README"):
             if not (self.root / name).is_file():
                 raise FileNotFoundError(f"missing {name}; run make fuzz-build")
         self._prepared = True
@@ -220,10 +220,13 @@ class Xv6Runner:
             for name in ("user/_init", "user/_sh", "user/_fuzzexec", "README"):
                 (stage / name).symlink_to(self.root / name)
             (stage / "scenario").write_bytes(payload)
-            image = subprocess.run(
-                [str(self.root / "mkfs/mkfs"), "fs.img", "README", "user/_init",
-                 "user/_sh", "user/_fuzzexec", "scenario"], cwd=stage,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=10)
+            try:
+                image = subprocess.run(
+                    [str(self.root / "mkfs/mkfs"), "fs.img", "README", "user/_init",
+                     "user/_sh", "user/_fuzzexec", "scenario"], cwd=stage,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=10)
+            except subprocess.TimeoutExpired as error:
+                raise RuntimeError(f"private mkfs timed out; output={error.output!r}") from error
             if image.returncode:
                 raise RuntimeError("private mkfs failed:\n" + image.stdout)
             raw = run_qemu(["fuzzexec scenario"], cwd=self.root, timeout=self.timeout,
@@ -231,6 +234,8 @@ class Xv6Runner:
                            qemu_binary=self.qemu_binary, cpus=1,
                            stop_pattern=rb"(?:^|\n)(?:panic: [^\r\n]*|FUZZ_DONE status=-?\d+)[\r\n]")
         result = classify_result(raw, operations)
+        if result.status == "completed" and tuple(i for i, _ in result.returns) != tuple(range(len(operations))):
+            raise RuntimeError("guest completion record lacks ordered syscall return records:\n" + result.stdout)
         if self.runs_dir is not None:
             self.runs_dir.mkdir(parents=True, exist_ok=True)
             record = asdict(result)

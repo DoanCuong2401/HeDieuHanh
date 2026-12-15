@@ -6,6 +6,9 @@
 #include "proc.h"
 #include "defs.h"
 #include "kernel_patches/kcov_san.h"
+#ifdef FUZZ_COVERAGE
+#include "kernel_patches/fuzz_cov.h"
+#endif
 
 struct cpu cpus[NCPU];
 
@@ -126,6 +129,9 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->san_task = 0;
+#ifdef FUZZ_COVERAGE
+  fuzz_cov_process_reset(p);
+#endif
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -157,6 +163,9 @@ found:
 static void
 freeproc(struct proc *p)
 {
+#ifdef FUZZ_COVERAGE
+  fuzz_cov_process_reset(p);
+#endif
   if (p->trapframe)
     kfree((void *)p->trapframe);
   p->trapframe = 0;

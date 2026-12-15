@@ -6,7 +6,11 @@ import json
 import random
 import unittest
 
-from fuzzer.grammar import DEFAULT_BOUNDARY_VALUES, SYSCALLS, SyscallGrammar
+from fuzzer.grammar import (
+    DEFAULT_BOUNDARY_VALUES, MAX_OPERATIONS, SYSCALLS, SyscallGrammar,
+    serialize_operations,
+)
+from fuzzer.xv6_runner import encode_operations
 
 
 class GrammarTests(unittest.TestCase):
@@ -116,6 +120,116 @@ class GrammarTests(unittest.TestCase):
         ):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 SyscallGrammar(**kwargs)
+
+    def test_generated_workloads_validate_and_encode(self) -> None:
+        # Normal-sized, nonnegative arguments as well as boundary-fuzz inputs
+        # must be accepted by the actual guest wire encoder, not just JSON.
+        for seed in range(20):
+            for boundaries in ((0, 1, 16, 64), DEFAULT_BOUNDARY_VALUES):
+                with self.subTest(seed=seed, boundaries=boundaries):
+                    grammar = SyscallGrammar(seed=seed, boundary_values=boundaries)
+                    operations = grammar.generate(64)
+                    self.assertTrue(grammar.validate_workload(operations))
+                    wire = encode_operations(operations)
+                    self.assertEqual(wire[:4], b"XFU1")
+                    self.assertEqual(int.from_bytes(wire[4:8], "little"), 64)
+                    self.assertEqual(json.loads(serialize_operations(operations)), operations)
+
+    def test_fd_reuse_pipe_endpoints_and_invalid_dependencies(self) -> None:
+        grammar = SyscallGrammar()
+        workload = [
+            {"name": "open", "args": ["fuzz.tmp", 0x202]},  # fd 3
+            {"name": "close", "args": [3]},
+            {"name": "pipe", "args": []},  # reuses fd 3, then fd 4
+            {"name": "read", "args": [3, 0]},
+            {"name": "write", "args": [4, "x", 1]},
+            {"name": "fork", "args": []},  # parent's FDs are unchanged
+            {"name": "close", "args": [3]},
+            {"name": "close", "args": [4]},
+        ]
+        self.assertTrue(grammar.validate_workload(workload))
+        self.assertEqual(grammar.open_fds, [0, 1, 2])
+        for invalid in (
+            workload[1:],  # use before acquisition
+            workload + [{"name": "close", "args": [4]}],
+            workload[:3] + [{"name": "write", "args": [3, "x", 1]}],
+            workload[:3] + [{"name": "read", "args": [4, 1]}],
+            [{"name": "fork", "args": [1]}],
+            [{"name": "unknown", "args": []}],
+            [{"name": "open", "args": ["README", 4]}],
+            [{"name": "read", "args": [0, "1"]}],
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                grammar.validate_workload(invalid)
+        with self.assertRaises(ValueError):
+            SyscallGrammar(max_fds=4).validate_workload([{"name": "pipe", "args": []}])
+
+    def test_limits_and_invalid_requests_do_not_advance_stream(self) -> None:
+        grammar = SyscallGrammar(seed=12, max_operations=3)
+        peer = SyscallGrammar(seed=12, max_operations=3)
+        for length in (-1, 4, MAX_OPERATIONS + 1, True, 1.5, "2", None):
+            with self.subTest(length=length), self.assertRaises(ValueError):
+                grammar.generate(length)
+        self.assertEqual(grammar.generate(3), peer.generate(3))
+        with self.assertRaises(ValueError):
+            grammar.next_operation()
+        grammar.reset()
+        peer.reset()
+        self.assertEqual(grammar.next_operation(), peer.next_operation())
+        with self.assertRaises(ValueError):
+            grammar.reset(seed=True)
+        self.assertEqual(grammar.next_operation(), peer.next_operation())
+        with self.assertRaises(ValueError):
+            grammar.validate_workload([{"name": "fork", "args": []}] * 4)
+
+    def test_strict_configuration_validation(self) -> None:
+        for kwargs in (
+            {"seed": True}, {"seed": "1"}, {"max_fds": 17},
+            {"max_fds": 2.5}, {"max_fds": True},
+            {"max_operations": 0}, {"max_operations": MAX_OPERATIONS + 1},
+            {"max_operations": False}, {"paths": "README"},
+            {"paths": ["bad\0path"]}, {"paths": ["\ud800"]},
+            {"write_data": 1}, {"write_data": "é" * 32768},
+            {"open_flags": [True]}, {"open_flags": [4]},
+            {"open_flags": ["0"]}, {"initial_fds": [[]]},
+            {"initial_fds": [True]}, {"boundary_values": [False]},
+            {"boundary_values": {1, 2}}, {"hex_constants": [True]},
+            {"commands": []}, {"commands": {"x": ["abc"]}},
+            {"commands": {"x": [[True]]}}, {"commands": {"x\0": []}},
+            {"commands": {"x": [["\ud800"]]}},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                SyscallGrammar(**kwargs)
+
+    def test_canonical_serialization_and_command_mapping_order(self) -> None:
+        commands = {"z": ((1, 2),), "a": ()}
+        first = SyscallGrammar(seed=3, commands=commands)
+        second = SyscallGrammar(seed=3, commands=dict(reversed(list(commands.items()))))
+        operations = first.generate(100)
+        self.assertEqual(serialize_operations(operations),
+                         serialize_operations(second.generate(100)))
+        self.assertTrue(first.validate_workload(operations))
+        self.assertEqual(serialize_operations([{"name": "open", "args": ["é", 0]}]),
+                         '[{"args":["é",0],"name":"open"}]')
+        self.assertEqual(serialize_operations([{"args": [], "name": "fork"}]),
+                         serialize_operations([{"name": "fork", "args": []}]))
+        for invalid in (
+            "fork", [{"name": "fork"}], [{"name": "fork", "args": (), "extra": 1}],
+            [{"name": "fork", "args": [True]}],
+            [{"name": "write", "args": [1, float("nan"), 1]}],
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                serialize_operations(invalid)
+
+    def test_binary_write_payload_is_not_a_c_string(self) -> None:
+        grammar = SyscallGrammar(write_data="a\0b")
+        workload = [{"name": "write", "args": [1, "a\0b", 3]}]
+        self.assertTrue(grammar.validate_workload(workload))
+        self.assertEqual(json.loads(serialize_operations(workload)), workload)
+        self.assertTrue(encode_operations(workload).endswith(b"a\0b"))
+        writes = [op for op in grammar.generate(200) if op["name"] == "write"]
+        self.assertTrue(writes)
+        self.assertTrue(all(op["args"][1] == "a\0b" for op in writes))
 
 
 if __name__ == "__main__":
