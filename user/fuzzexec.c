@@ -6,7 +6,7 @@
 #include "user/user.h"
 #include "kernel_patches/fuzz_cov.h"
 
-#define MAX_INPUT 131072
+#define MAX_INPUT      131072
 #define MAX_OPERATIONS 4096
 static uchar input[MAX_INPUT];
 static uchar buffer[65536];
@@ -70,7 +70,10 @@ control(int action, int index, int code, uint64 result)
   register uint64 a2 asm("a2") = code;
   register uint64 a3 asm("a3") = result;
   register uint64 a7 asm("a7") = FUZZ_CTL_SYSCALL;
-  asm volatile("ecall" : "+r"(a0) : "r"(a1), "r"(a2), "r"(a3), "r"(a7) : "memory");
+  asm volatile("ecall"
+               : "+r"(a0)
+               : "r"(a1), "r"(a2), "r"(a3), "r"(a7)
+               : "memory");
   return a0;
 }
 
@@ -94,20 +97,35 @@ execute(uint count, int size)
     if (control(1, i, op.code, 0) != 0)
       exit(3);
     switch (op.code) {
-    case 1: result = open((char *)buffer, op.a); break;
-    case 2: result = read(op.a, buffer, op.b); break;
-    case 3: result = write(op.a, buffer, op.b); break;
-    case 4: result = close(op.a); break;
-    case 5: result = pipe(fds); break;
+    case 1:
+      result = open((char *)buffer, op.a);
+      break;
+    case 2:
+      result = read(op.a, buffer, op.b);
+      break;
+    case 3:
+      result = write(op.a, buffer, op.b);
+      break;
+    case 4:
+      result = close(op.a);
+      break;
+    case 5:
+      result = pipe(fds);
+      break;
     case 6:
       result = fork();
       // Parent-only scenario semantics: children do not replay the suffix.
       if (result == 0)
         exit(0);
       break;
-    case 7: result = kill(op.a); break;
-    case 8: result = (long)sbrk(op.a); break;
-    default: exit(2);
+    case 7:
+      result = kill(op.a);
+      break;
+    case 8:
+      result = (long)sbrk(op.a);
+      break;
+    default:
+      exit(2);
     }
     if (control(0, i, op.code, result) != 0)
       exit(3);
