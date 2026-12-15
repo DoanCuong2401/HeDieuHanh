@@ -15,7 +15,7 @@ The host-only fixtures EDU001-EDU005 are a separate, simulated demonstration.
 
 The normal kernel has no compiler coverage export. Measured tracing covers only
 selected syscall implementation files, not the full kernel. Scope and open points
-per requirement are in the [requirement matrix](artifacts/reports/requirement_matrix.md).
+per requirement are in the [completion report](artifacts/reports/completion_26134.md) (Vietnamese).
 
 The original upstream [README](README) and [LICENSE](LICENSE) are preserved.
 
@@ -63,13 +63,11 @@ artifacts/
   fixtures/      explicitly synthetic host diagnostic results
   reproducers/   original/reduced educational records; legacy simulation cases
   replay/        fresh fixture identity/diagnostic verification
-  reports/       requirement matrix, test summary, final report and limitations
+  reports/       completion report; demo run summaries
 ```
 
 Demo run IDs are shared across all six categories. The summary under
-`artifacts/reports/<run>/summary.json` maps each category. Prior evidence was
-relocated without changing file bytes; the [migration manifest](artifacts/reports/artifact_migration.json)
-records original/new paths and SHA-256 values.
+`artifacts/reports/<run>/summary.json` maps each category.
 
 ## Prerequisites and setup
 
@@ -87,8 +85,7 @@ python3 -m pip install -r scripts/requirements-dev.txt
 ```
 
 No automatic installation or network access is performed by the demo. The
-checked environment and actual dependency versions are recorded in
-[environment_and_host_checks.json](artifacts/reports/environment_and_host_checks.json).
+tested tool versions are listed in the [completion report](artifacts/reports/completion_26134.md).
 Set `TMPDIR`/`MPLCONFIGDIR` to writable scratch/cache locations if necessary.
 
 ## Build and ordinary xv6 regression
@@ -217,10 +214,8 @@ then removes them. Enabled legacy fixture tests use a simulated allocator and
 caught host panics, never guest fault injection. Python runner/demo unit tests
 mock QEMU; only saved actual QEMU runs establish guest observations.
 
-See the [test summary](artifacts/reports/test_summary.md),
-[acceptance matrix](artifacts/reports/requirement_matrix.md),
-[final report](artifacts/reports/final_report.md), and
-[known limitations](artifacts/reports/known_limitations.md). CI runs the upstream
+See the [completion report](artifacts/reports/completion_26134.md), the [test logs](artifacts/logs/completion/)
+and the [scope and limitations](fuzzer/README.md). CI runs the upstream
 checks and, in the `fuzzer` job, the Python and C tests, the demo, the evaluation
 and a replay; its logs are kept as the `fuzzer-evidence` artifact.
 
