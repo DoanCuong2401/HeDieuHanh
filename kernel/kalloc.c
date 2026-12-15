@@ -8,6 +8,9 @@
 #include "spinlock.h"
 #include "riscv.h"
 #include "defs.h"
+#include "kernel_patches/kcov_san.h"
+
+_Static_assert(PGSIZE == KCOV_SAN_PAGE_SIZE, "sanitizer page size mismatch");
 
 void freerange(void *pa_start, void *pa_end);
 
@@ -51,8 +54,8 @@ kfree(void *pa)
   if (((uint64)pa % PGSIZE) != 0 || (char *)pa < end || (uint64)pa >= PHYSTOP)
     panic("kfree");
 
-  // Fill with junk to catch dangling refs.
-  memset(pa, 1, PGSIZE);
+  // Poison the whole page before publishing it on the free list.
+  kcov_san_on_free(pa);
 
   r = (struct run *)pa;
 
@@ -72,8 +75,12 @@ kalloc(void)
 
   acquire(&kmem.lock);
   r = kmem.freelist;
-  if (r)
+  if (r) {
+    // Check before following the free-list link or overwriting the poison.
+    // The link itself occupies the prefix excluded from the check.
+    kcov_san_on_alloc(r, sizeof(*r));
     kmem.freelist = r->next;
+  }
   release(&kmem.lock);
 
   if (r)

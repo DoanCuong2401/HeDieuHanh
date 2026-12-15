@@ -6,6 +6,9 @@
 #include "proc.h"
 #include "syscall.h"
 #include "defs.h"
+#ifdef FUZZ_COVERAGE
+#include "kernel_patches/fuzz_cov.h"
+#endif
 
 // Fetch the uint64 at addr from the current process.
 int
@@ -140,6 +143,18 @@ syscall(void)
   struct proc *p = myproc();
 
   num = p->trapframe->a7;
+#ifdef FUZZ_COVERAGE
+  if (num == FUZZ_CTL_SYSCALL) {
+    int action, index, code;
+    uint64 result;
+    argint(0, &action);
+    argint(1, &index);
+    argint(2, &code);
+    argaddr(3, &result);
+    p->trapframe->a0 = fuzz_cov_control(action, index, code, result);
+    return;
+  }
+#endif
   if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0

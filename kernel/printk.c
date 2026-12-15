@@ -14,6 +14,9 @@
 #include "riscv.h"
 #include "defs.h"
 #include "proc.h"
+#ifdef FUZZ_COVERAGE
+#include "kernel_patches/fuzz_cov.h"
+#endif
 
 volatile int panicking = 0; // printing a panic message
 volatile int panicked = 0;  // spinning forever at end of a panic
@@ -138,6 +141,9 @@ void
 panic(char *s)
 {
   panicking = 1;
+#ifdef FUZZ_COVERAGE
+  fuzz_cov_panic_dump();
+#endif
   printk("panic: ");
   printk("%s\n", s);
   panicked = 1; // freeze uart output from other CPUs

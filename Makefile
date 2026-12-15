@@ -8,6 +8,8 @@ OBJS = \
   $K/printk.o \
   $K/uart.o \
   $K/kalloc.o \
+  kernel_patches/kcov_san.o \
+  kernel_patches/planted_bugs.o \
   $K/spinlock.o \
   $K/string.o \
   $K/main.o \
@@ -29,6 +31,10 @@ OBJS = \
   $K/kernelvec.o \
   $K/plic.o \
   $K/virtio_disk.o
+
+# Fault injection is opt-in; see kernel_patches/planted_bugs.c for examples.
+PLANTED_BUG_MASK ?= 0
+kernel_patches/planted_bugs.o: CFLAGS += -DPLANTED_BUG_MASK=$(PLANTED_BUG_MASK)
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -155,7 +161,7 @@ UPROGS=\
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
 
--include kernel/*.d user/*.d
+-include kernel/*.d kernel_patches/*.d user/*.d
 
 clean: 
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
@@ -203,3 +209,5 @@ check-qemu-version:
 .PHONY: fmt
 fmt:
 	clang-format -i $(wildcard kernel/*.[ch] user/*.[ch] mkfs/*.c)
+
+include fuzzer/runner.mk

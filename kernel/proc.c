@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "kernel_patches/kcov_san.h"
 
 struct cpu cpus[NCPU];
 
@@ -124,6 +125,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->san_task = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -167,6 +169,7 @@ freeproc(struct proc *p)
   p->chan = 0;
   p->killed = 0;
   p->xstate = 0;
+  p->san_task = 0;
   p->state = UNUSED;
 }
 
@@ -343,6 +346,11 @@ kexit(int status)
   iput(p->cwd);
   end_op();
   p->cwd = 0;
+
+  // Finish an opt-in scope even when its syscall/task never returns.
+  // Its stack is still alive here; wait() must never dereference it later.
+  if (p->san_task)
+    kcov_san_task_end(p->san_task);
 
   acquire(&wait_lock);
 
