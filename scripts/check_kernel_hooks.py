@@ -22,6 +22,8 @@ def main() -> None:
         ("kcov_san", ["tests/test_kcov_san.c"], []),
         ("fuzz_cov", ["tests/test_fuzz_cov.c"], []),
         ("concurrency", ["tests/test_kcov_concurrency.c"], ["-pthread"]),
+        ("ksan_shadow", ["tests/test_ksan_shadow.c", "kernel_patches/ksan_shadow.c"],
+         ["-DKSAN_BASE=arena", "-include", "tests/ksan_arena.h"]),
         ("fixtures_disabled", ["tests/test_planted_bugs.c", "kernel_patches/planted_bugs.c"],
          ["-DPLANTED_BUG_MASK=0"]),
         ("fixtures_mock_enabled", ["tests/test_planted_bugs.c", "kernel_patches/planted_bugs.c"],

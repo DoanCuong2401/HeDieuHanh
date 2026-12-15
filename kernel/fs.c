@@ -20,6 +20,7 @@
 #include "fs.h"
 #include "buf.h"
 #include "file.h"
+#include "kernel_patches/kbugs.h"
 
 #define min(a, b) ((a) < (b) ? (a) : (b))
 // there should be one superblock per disk device, but we run with
@@ -512,7 +513,8 @@ readi(struct inode *ip, int user_dst, uint64 dst, uint off, uint n)
   uint tot, m;
   struct buf *bp;
 
-  if (off > ip->size || off + n < off)
+  // KB4 (bugkernel only): off + n may wrap around and look in range.
+  if (off > ip->size || (!KBUG(4) && off + n < off))
     return 0;
   if (off + n > ip->size)
     n = ip->size - off;

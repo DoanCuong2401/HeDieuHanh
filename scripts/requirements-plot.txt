@@ -1,3 +1,5 @@
-# Verified together on Python 3.10; install inside the project venv.
-numpy==2.2.6
+# numpy 2.2.6 is the last series supporting Python 3.10 but has no Python 3.14
+# wheels (pip would attempt a slow source build), so newer Pythons use 2.3+.
+numpy==2.2.6; python_version < "3.11"
+numpy>=2.3.2,<3; python_version >= "3.11"
 matplotlib==3.10.9

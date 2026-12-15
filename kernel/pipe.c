@@ -7,8 +7,13 @@
 #include "fs.h"
 #include "sleeplock.h"
 #include "file.h"
+#include "kernel_patches/kbugs.h"
+#ifdef KSAN_SHADOW
+#include "kernel_patches/ksan_shadow.h"
+#endif
 
-#define PIPESIZE 512
+#define PIPESIZE  512
+#define min(a, b) ((a) < (b) ? (a) : (b))
 
 struct pipe {
   struct spinlock lock;
@@ -30,6 +35,9 @@ pipealloc(struct file **f0, struct file **f1)
     goto bad;
   if ((pi = (struct pipe *)kalloc()) == 0)
     goto bad;
+#ifdef KSAN_SHADOW
+  ksan_object_size(pi, sizeof(*pi));
+#endif
   pi->readopen = 1;
   pi->writeopen = 1;
   pi->nwrite = 0;
@@ -67,8 +75,13 @@ pipeclose(struct pipe *pi, int writable)
     wakeup(&pi->nwrite);
   }
   if (pi->readopen == 0 && pi->writeopen == 0) {
+    int unread = pi->nread != pi->nwrite;
     release(&pi->lock);
     kfree((char *)pi);
+    if (KBUG(3) && unread)
+      kfree((char *)pi); // KB3: "discard unread data" frees the page again
+    if (KBUG(1) && writable)
+      pi->nwrite = 0; // KB1: pi was already freed above
   } else
     release(&pi->lock);
 }
@@ -80,6 +93,14 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
   struct proc *pr = myproc();
 
   acquire(&pi->lock);
+  if (KBUG(2) && n > PIPESIZE && pi->nread == pi->nwrite) {
+    // KB2: bulk copy into an empty pipe, not clamped to PIPESIZE. It is kept
+    // inside pi's own page so that the damage is the same on every run.
+    int room = PGSIZE - __builtin_offsetof(struct pipe, data);
+    int bad = copyin(pr->pagetable, pr->sz, pi->data, addr, min(n, room));
+    release(&pi->lock);
+    return bad ? -1 : n;
+  }
   while (i < n) {
     if (pi->readopen == 0 || killed(pr)) {
       release(&pi->lock);

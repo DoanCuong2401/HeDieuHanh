@@ -1,0 +1,225 @@
+{
+  "origin": "qemu",
+  "coverage_kind": "selected_hook_transitions",
+  "case_id": "kernel_panic:8fb2e285e42070ca1f1c",
+  "status": "kernel_panic",
+  "diagnostic": "kcov_san: freed page modified page=<addr> offset=540 address=<addr> alloc=374 free=32724 | panic: kcov_san: page integrity failure",
+  "iter": 31,
+  "config": {
+    "kbug_mask": 31,
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-31",
+    "kernel_sha256": "2975fa90facd241c1b287fd43f6c2bdb4e7264758d65c6b57688f119820935bf",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "original_length": 22,
+  "minimized_length": 6,
+  "minimizer_boots": 100,
+  "original_operations": [
+    {
+      "name": "open",
+      "args": [
+        "README",
+        0
+      ]
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        -1
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        65535
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "open",
+      "args": [
+        "fuzz.tmp",
+        1
+      ]
+    },
+    {
+      "name": "write",
+      "args": [
+        8,
+        "fuzz",
+        65535
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "close",
+      "args": [
+        4
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "open",
+      "args": [
+        "README",
+        514
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        6
+      ]
+    },
+    {
+      "name": "read",
+      "args": [
+        3,
+        65535
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "read",
+      "args": [
+        9,
+        4096
+      ]
+    },
+    {
+      "name": "write",
+      "args": [
+        0,
+        "fuzz",
+        64
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        9
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        16
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "name": "open",
+      "args": [
+        "README",
+        0
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        4
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    }
+  ],
+  "replay": {
+    "case_id": "kernel_panic:8fb2e285e42070ca1f1c",
+    "repeats": 3,
+    "original_operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "kcov_san: freed page modified page=<addr> offset=540 address=<addr> alloc=374 free=32724 | panic: kcov_san: page integrity failure"
+      ]
+    },
+    "operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "kcov_san: freed page modified page=<addr> offset=540 address=<addr> alloc=353 free=32723 | panic: kcov_san: page integrity failure"
+      ]
+    },
+    "control_fuzzkernel": {
+      "status": "completed",
+      "case_id": null
+    },
+    "reproducible": true,
+    "absent_from_control": true
+  },
+  "attribution": {
+    "sufficient": [
+      "KB1"
+    ],
+    "necessary": [
+      "KB1"
+    ]
+  },
+  "planted_defects": [
+    "KB1"
+  ]
+}

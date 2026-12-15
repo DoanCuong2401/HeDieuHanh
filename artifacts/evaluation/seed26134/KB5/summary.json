@@ -1,0 +1,51 @@
+{
+  "origin": "qemu",
+  "config": {
+    "kbug_mask": 16,
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-16",
+    "kernel_sha256": "7bef76dd356aaeb459612a2d6933e466193e2238174edd26f5b1299b960bc26f",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "jobs": 6,
+  "fuzzing_seconds": 40.8,
+  "statuses": {
+    "completed": 71,
+    "timeout": 26,
+    "sanitizer_warning": 53
+  },
+  "coverage_kind": "selected_hook_transitions",
+  "total_transitions": 67,
+  "hang_candidates": 15,
+  "unique_defects": [
+    {
+      "planted_defects": [
+        "KB5"
+      ],
+      "attribution": {
+        "sufficient": [
+          "KB5"
+        ],
+        "necessary": [
+          "KB5"
+        ]
+      },
+      "status": "sanitizer_warning",
+      "diagnostic": "kcov_san: WARNING page leak after scenario outstanding=3",
+      "iter": 4,
+      "original_length": 20,
+      "minimized_length": 1,
+      "reproducible": true,
+      "absent_from_control": true
+    }
+  ],
+  "planted_defects_found": [
+    "KB5"
+  ]
+}

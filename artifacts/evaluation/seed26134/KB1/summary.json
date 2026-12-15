@@ -1,0 +1,51 @@
+{
+  "origin": "qemu",
+  "config": {
+    "kbug_mask": 1,
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-1",
+    "kernel_sha256": "c4816c8d8def283e2b3075014513e51c88324078c71861ee721c159d3997c5bb",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "jobs": 6,
+  "fuzzing_seconds": 39.0,
+  "statuses": {
+    "completed": 119,
+    "timeout": 25,
+    "kernel_panic": 6
+  },
+  "coverage_kind": "selected_hook_transitions",
+  "total_transitions": 65,
+  "hang_candidates": 15,
+  "unique_defects": [
+    {
+      "planted_defects": [
+        "KB1"
+      ],
+      "attribution": {
+        "sufficient": [
+          "KB1"
+        ],
+        "necessary": [
+          "KB1"
+        ]
+      },
+      "status": "kernel_panic",
+      "diagnostic": "kcov_san: freed page modified page=<addr> offset=540 address=<addr> alloc=407 free=32778 | panic: kcov_san: page integrity failure",
+      "iter": 79,
+      "original_length": 22,
+      "minimized_length": 4,
+      "reproducible": true,
+      "absent_from_control": true
+    }
+  ],
+  "planted_defects_found": [
+    "KB1"
+  ]
+}

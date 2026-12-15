@@ -155,11 +155,15 @@ main(int argc, char **argv)
   memmove(&count, input + 4, 4);
   if (!valid_scenario(count, size))
     finish(2);
+  if (control(2, 0, 0, 0) != 0) // page-leak baseline
+    finish(3);
   int worker = fork();
   if (worker == 0)
     execute(count, size);
   int status = -1;
   if (worker < 0 || wait(&status) != worker)
     status = 4;
+  if (control(3, 0, 0, 0) != 0) // the worker is reaped: compare
+    finish(3);
   finish(status);
 }

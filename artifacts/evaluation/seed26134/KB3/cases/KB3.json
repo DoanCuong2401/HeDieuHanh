@@ -1,0 +1,194 @@
+{
+  "origin": "qemu",
+  "coverage_kind": "selected_hook_transitions",
+  "case_id": "kernel_panic:70d076ce4db29d65eafb",
+  "status": "kernel_panic",
+  "diagnostic": "ksan: double free page=<addr> | panic: ksan: double free",
+  "iter": 1,
+  "config": {
+    "kbug_mask": 4,
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-4",
+    "kernel_sha256": "f92d352e58d882f0f623a504af77c19c610d0be31405e0b1e4abffc0d708b4d6",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "original_length": 21,
+  "minimized_length": 3,
+  "minimizer_boots": 57,
+  "original_operations": [
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "close",
+      "args": [
+        4
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "close",
+      "args": [
+        3
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "kill",
+      "args": [
+        4096
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "sbrk",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "write",
+      "args": [
+        3,
+        "fuzz",
+        1
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        16
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "kill",
+      "args": [
+        64
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        2
+      ]
+    },
+    {
+      "name": "read",
+      "args": [
+        0,
+        -1
+      ]
+    },
+    {
+      "name": "fork",
+      "args": []
+    },
+    {
+      "name": "close",
+      "args": [
+        3
+      ]
+    },
+    {
+      "name": "kill",
+      "args": [
+        16
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "close",
+      "args": [
+        1
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "name": "close",
+      "args": [
+        0
+      ]
+    },
+    {
+      "name": "pipe",
+      "args": []
+    },
+    {
+      "name": "write",
+      "args": [
+        3,
+        "fuzz",
+        1
+      ]
+    }
+  ],
+  "replay": {
+    "case_id": "kernel_panic:70d076ce4db29d65eafb",
+    "repeats": 3,
+    "original_operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "ksan: double free page=<addr> | panic: ksan: double free"
+      ]
+    },
+    "operations": {
+      "reproduced": 3,
+      "diagnostics": [
+        "ksan: double free page=<addr> | panic: ksan: double free"
+      ]
+    },
+    "control_fuzzkernel": {
+      "status": "completed",
+      "case_id": null
+    },
+    "reproducible": true,
+    "absent_from_control": true
+  },
+  "attribution": {
+    "sufficient": [
+      "KB3"
+    ],
+    "necessary": [
+      "KB3"
+    ]
+  },
+  "planted_defects": [
+    "KB3"
+  ]
+}

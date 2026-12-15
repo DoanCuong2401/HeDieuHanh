@@ -1,0 +1,26 @@
+{
+  "found_in_isolation": [
+    "KB1",
+    "KB2",
+    "KB3",
+    "KB4",
+    "KB5"
+  ],
+  "found_in_combined_kernel": [
+    "KB1",
+    "KB2",
+    "KB3",
+    "KB4",
+    "KB5"
+  ],
+  "control_defects": 0,
+  "control_transitions": 65,
+  "options": {
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0,
+    "jobs": 6
+  },
+  "pass": true
+}

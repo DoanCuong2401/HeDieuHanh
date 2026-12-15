@@ -1,0 +1,51 @@
+{
+  "origin": "qemu",
+  "config": {
+    "kbug_mask": 8,
+    "iters": 150,
+    "seed": 26134,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-8",
+    "kernel_sha256": "fb2c3b3723ff995f78f97677b621c91ac0fcf0f1d66acbf8e68bafe0f963cd94",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "jobs": 6,
+  "fuzzing_seconds": 40.0,
+  "statuses": {
+    "completed": 124,
+    "timeout": 25,
+    "kernel_panic": 1
+  },
+  "coverage_kind": "selected_hook_transitions",
+  "total_transitions": 65,
+  "hang_candidates": 15,
+  "unique_defects": [
+    {
+      "planted_defects": [
+        "KB4"
+      ],
+      "attribution": {
+        "sufficient": [
+          "KB4"
+        ],
+        "necessary": [
+          "KB4"
+        ]
+      },
+      "status": "kernel_panic",
+      "diagnostic": "panic: log_write outside of trans",
+      "iter": 111,
+      "original_length": 19,
+      "minimized_length": 3,
+      "reproducible": true,
+      "absent_from_control": true
+    }
+  ],
+  "planted_defects_found": [
+    "KB4"
+  ]
+}

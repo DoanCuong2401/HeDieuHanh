@@ -1,0 +1,16 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ fuzzexec scenario
+
+FUZZ_OP index=0 code=7
+KCOV_HIT pid=4 op=0 index=0 pc=0x00000000800040ae
+
+KCOV_BEGIN pid=4 op=0 count=1 dropped=0
+KCOV_PC index=0 pc=0x00000000800040ae
+KCOV_END
+FUZZ_RET index=0 value=0
+panic: init exiting
+QEMU: Terminated
+

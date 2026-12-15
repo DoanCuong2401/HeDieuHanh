@@ -1,0 +1,115 @@
+{
+  "origin": "qemu",
+  "config": {
+    "kbug_mask": 31,
+    "iters": 150,
+    "seed": 2,
+    "length": 24,
+    "timeout": 5.0
+  },
+  "environment": {
+    "commit": "not a git checkout",
+    "kernel": "kernel/bugkernel-31",
+    "kernel_sha256": "2975fa90facd241c1b287fd43f6c2bdb4e7264758d65c6b57688f119820935bf",
+    "qemu": "QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)"
+  },
+  "jobs": 5,
+  "fuzzing_seconds": 31.4,
+  "statuses": {
+    "kernel_panic": 52,
+    "sanitizer_warning": 61,
+    "completed": 34,
+    "timeout": 3
+  },
+  "coverage_kind": "selected_hook_transitions",
+  "total_transitions": 67,
+  "hang_candidates": 2,
+  "unique_defects": [
+    {
+      "planted_defects": [
+        "KB3"
+      ],
+      "attribution": {
+        "sufficient": [
+          "KB3"
+        ],
+        "necessary": [
+          "KB3"
+        ]
+      },
+      "status": "kernel_panic",
+      "diagnostic": "ksan: double free page=<addr> | panic: ksan: double free",
+      "iter": 1,
+      "original_length": 21,
+      "minimized_length": 2,
+      "reproducible": true,
+      "absent_from_control": true
+    },
+    {
+      "planted_defects": [
+        "KB2"
+      ],
+      "attribution": {
+        "sufficient": [
+          "KB2"
+        ],
+        "necessary": [
+          "KB2"
+        ]
+      },
+      "status": "kernel_panic",
+      "diagnostic": "ksan: redzone modified page=<addr> object_size=552 offset=552 | panic: ksan: heap buffer overflow",
+      "iter": 2,
+      "original_length": 24,
+      "minimized_length": 3,
+      "reproducible": true,
+      "absent_from_control": true
+    },
+    {
+      "planted_defects": [
+        "KB5"
+      ],
+      "attribution": {
+        "sufficient": [
+          "KB5"
+        ],
+        "necessary": [
+          "KB5"
+        ]
+      },
+      "status": "sanitizer_warning",
+      "diagnostic": "kcov_san: WARNING page leak after scenario outstanding=3",
+      "iter": 3,
+      "original_length": 20,
+      "minimized_length": 1,
+      "reproducible": true,
+      "absent_from_control": true
+    },
+    {
+      "planted_defects": [
+        "KB1"
+      ],
+      "attribution": {
+        "sufficient": [
+          "KB1"
+        ],
+        "necessary": [
+          "KB1"
+        ]
+      },
+      "status": "kernel_panic",
+      "diagnostic": "kcov_san: freed page modified page=<addr> offset=540 address=<addr> alloc=472 free=32839 | panic: kcov_san: page integrity failure",
+      "iter": 7,
+      "original_length": 19,
+      "minimized_length": 5,
+      "reproducible": true,
+      "absent_from_control": true
+    }
+  ],
+  "planted_defects_found": [
+    "KB1",
+    "KB2",
+    "KB3",
+    "KB5"
+  ]
+}

@@ -3,6 +3,35 @@
 For the reproducible ordinary-workload demonstration and provenance-aware
 plotting workflow, see [Safe local xv6 demo](../scripts/DEMO.md).
 
+## Campaigns on real kernels
+
+[kernel_campaign.py](./kernel_campaign.py) fuzzes `kernel/fuzzkernel` (mask 0, the
+control) or `kernel/bugkernel-<mask>` with the defects from
+[kbugs.h](../kernel_patches/kbugs.h).
+
+- **Inputs:** `SyscallGrammar` scenarios from one seed. Console I/O, reads that
+  must block forever and `kill(1)` are removed. `kill(1)` makes unmodified xv6
+  panic with `init exiting`; that is stock behaviour and would hide other results.
+- **Findings:** only guest panics and sanitizer warnings, deduplicated by message.
+  Timeouts are counted as hang candidates. On the control kernel they come from
+  one process filling a 512-byte pipe that it alone could drain.
+- **Detectors** in both kernels: free-page poison, page state (double free), a
+  redzone behind each `struct pipe`, and the free-page count around the worker
+  process. Other allocations have no redzone, and reads of freed memory are
+  not detected.
+- **Reduction:** [minimizer.py](./minimizer.py) with a fresh boot per candidate and
+  the same diagnostic required.
+- **Attribution:** the reduced input is rerun on single-defect kernels
+  (`sufficient`) and on kernels with one defect removed (`necessary`). A defect
+  counts as found only if it reproduces the failure alone.
+- **Output:** `coverage.csv`, `iterations.csv`, `summary.json`, `cases/*.json`
+  (seed, configuration, kernel hash, original and reduced input, replay result)
+  and the guest consoles in `logs/`.
+
+The sections below describe the remaining components. Statements there that no
+guest fault is enabled refer to the host fixtures, the normal kernel and the
+control kernel.
+
 ## Observations versus simulation
 
 | Path | What it measures | What it does not establish |

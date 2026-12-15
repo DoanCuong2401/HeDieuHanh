@@ -12,6 +12,7 @@
 #include "file.h"
 #include "stat.h"
 #include "proc.h"
+#include "kernel_patches/kbugs.h"
 
 struct devsw devsw[NDEV];
 struct {
@@ -109,7 +110,8 @@ fileread(struct file *f, uint64 addr, int n)
 {
   int r = 0;
 
-  if (f->readable == 0 || n < 0)
+  // KB4 (bugkernel only): negative lengths are not rejected.
+  if (f->readable == 0 || (!KBUG(4) && n < 0))
     return -1;
 
   if (f->type == FD_PIPE) {
